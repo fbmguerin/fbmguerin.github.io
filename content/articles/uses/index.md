@@ -43,7 +43,7 @@ Oui, je suis un fan de KDE. C'est loin d'être parfait niveau UI, mais c'est tr�
 
 ## Loisirs
 
-- **Films & Séries** : Crunchyroll épicétout. 3 € par mois, merci spliiit #radinmalin.
+- **Films & Séries** : Crunchyroll épicétout. 3 € par mois, merci spliiit.
 - **Jeux navigateur** : [Openfront](https://github.com/openfrontio/OpenFrontIO), les jeux de [SoftBear](https://github.com/SoftbearStudios), [Voxiom](https://voxiom.io/)...
 - **Steam** : [Team Fortress 2](https://store.steampowered.com/app/440/Team_Fortress_2/). J'adore le mode Mann _vs_ machine.
 
