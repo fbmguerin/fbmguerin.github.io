@@ -1,6 +1,6 @@
 ---
 title: Travail étudiant chez McDonald's
-date: 2026-12-08
+date: 2025-08-01
 tags:
   - cv
 resume: Deux mois chez McDo. Rien d'intéressant.
