@@ -9,13 +9,14 @@ draft: false
 epingle: false
 ---
 
+J'ai fait mon stage de seconde au service IT de l'[Usine d'Électricité de Metz](https://fr.wikipedia.org/wiki/Usine_d%27%C3%A9lectricit%C3%A9_de_Metz), une sorte d'entreprise publique ([SEML](https://fr.wikipedia.org/wiki/Soci%C3%A9t%C3%A9_d%27%C3%A9conomie_mixte)) de la Ville  de Metz qui la détient à 85% au moment ou j'écris ces mots.
+
 ## .ps1
 
 On m'a d'abord confié un script PowerShell : extraire des informations de fichiers Excel et les afficher sous forme de rapport avec un echo.
 PowerShell était imposé ; j'aurais vraiment préféré Bash, que je commençais à mieux connaître, surtout pour sa documentation, bien meilleure. Et surtout, je ne connaissais pas du tout Powershell.
 
-
-J'ai eu très peu d'aide, je me suis surtout débrouillé avec Internet et l'IA (ChatGPT gratuit, à l'époque), qui me suggérait surtout des commandes PowerShell inadaptées et m'a fait perdre beaucoup de temps.
+J'ai eu très peu d'aide, je me suis surtout débrouillé avec Internet et l'IA (ChatGPT gratuit, à l'époque, et Microsoft Copilot), qui me suggérait surtout des commandes PowerShell inadaptées et m'a fait perdre beaucoup de temps.
 
 J'ai quand même réussi à produire un script fonctionnel que je comprenais entièrement.
 Malheureusement, je n'ai pas eu l'autorisation de partager mon travail.
