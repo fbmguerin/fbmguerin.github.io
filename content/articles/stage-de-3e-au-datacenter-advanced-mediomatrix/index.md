@@ -9,10 +9,6 @@ draft: false
 epingle: false
 ---
 
-Stage d'observation de 3e chez [Advanced Mediomatrix](https://advanced-mediomatrix.com/), près de Metz
-
-## 
-
 ## L'entreprise
 
 Advanced Mediomatrix est un datacenter Tier III. Il est très discret car semi-enterré, invisible de la route comme du ciel.
