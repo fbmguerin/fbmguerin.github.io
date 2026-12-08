@@ -11,9 +11,7 @@ epingle: false
 
 Stage d'observation de 3e chez [Advanced Mediomatrix](https://advanced-mediomatrix.com/), près de Metz
 
-## Contexte
-
-Je venais d'arriver à Metz. J'avais trouvé un stage dans ma ville d'avant, mais avec le déménagement, il me restait moins de trois semaines pour en trouver un autre.
+## 
 
 ## L'entreprise
 
