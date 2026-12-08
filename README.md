@@ -1,6 +1,6 @@
 # fbmguerin.github.io
 
-Le site de [François Guerin](https://fbmguerin.github.io/) : un journal d'articles qui sert aussi de CV. [Hugo](https://gohugo.io/), GitHub Pages, [Sveltia CMS](https://sveltiacms.app/). Aucun pisteur, aucune police externe, presque pas de JavaScript.
+Le site de [François Guerin](https://fbmguerin.github.io/) : un journal d'articles qui sert aussi de CV. [Hugo](https://gohugo.io/), GitHub Pages, [Sveltia CMS](https://sveltiacms.app/). Pas de pisteur, aucune police externe.
 
 ## Reprendre ce thème
 
