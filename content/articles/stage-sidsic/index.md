@@ -24,6 +24,8 @@ Conception et développement de Februus, une station blanche libre qui analyse l
 - journalisation ;
 - guide de déploiement.
 
+Plus de détails dans l'article [Februus, une station blanche libre](/articles/februus/).
+
 ## Autres missions
 
 - Réinitialisation du BIOS et installation de secureblue sur un ThinkCentre verrouillé.
