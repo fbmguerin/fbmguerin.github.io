@@ -132,7 +132,7 @@ Un seul fichier CSS. Toutes les couleurs sont définies **une seule fois** avec 
 - Texte courant : 17 px/1,6, graisse 400. Graisses utilisées : 400 et 500 seulement.
 - **Interdit, partout** : `border-radius` (toujours 0), `box-shadow`, `text-shadow`, `backdrop-filter`, `filter`, toute couleur avec transparence (`rgba`, `opacity` < 1, `#rrggbbaa`), dégradés, animations. Le survol change une couleur, instantanément. Vérifie par recherche dans le CSS compilé.
 - Focus clavier : contour de 2 px `--ac`, décalage de 2 px, sur tous les éléments interactifs.
-- Liens dans le texte : couleur du texte, soulignés (`text-decoration-color: --line`) ; au survol couleur `--ac`.
+- Liens dans le texte : couleur du texte, soulignés en couleur d'accent (`text-decoration-color: --ac`, décalage de 3 px) ; au survol, texte en `--ac`.
 - Point de rupture unique : `@media (max-width: 600px)` (cibles de 44 px, titre d'article 32 px, boutons de la barre 44 px).
 
 ## 6. Filtre par tags
@@ -149,6 +149,7 @@ Un seul fichier CSS. Toutes les couleurs sont définies **une seule fois** avec 
 - Titres : `h2` 21 px/1,3 graisse 500 (marge haute 48 px), `h3` 18 px graisse 500. Pas de `h1` dans le corps.
 - Paragraphes limités à 66 caractères de large (`max-width: 66ch`), marge basse de 16 px.
 - Images : `max-width: 100%`, `height: auto`, rendues en `<figure>` avec `<figcaption>` quand une légende est fournie. Les images d'un article sont dans son dossier et s'écrivent `![texte alternatif](nom.png)`.
+- Séparateurs (`***`) : filet de 1 px `--line`, marges de 32 px.
 - Vidéos : rangées dans le dossier de l'article et insérées par `{{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}` (`poster` et `legende` facultatifs). Rendu : `<figure>` avec `<video controls playsinline preload="none">`, largeur 100 %, hauteur 80vh au plus. Rien n'est téléchargé avant le clic, jamais de lecture automatique, aucun script.
 - Blocs de code : fond `--sunk`, padding 16 px 20 px, `overflow-x: auto`, 14 px/1,8. Coloration avec les classes Chroma de Hugo (jamais de styles en ligne), deux palettes (clair/sombre) pilotées par le même mécanisme que §9, contraste AA dans les deux.
 - Tableaux : défilement horizontal dans leur propre cadre, jamais de débordement de la page.

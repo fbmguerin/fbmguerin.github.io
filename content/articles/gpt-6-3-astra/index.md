@@ -3,16 +3,16 @@ title: Compilation de travaux réalisés avec GPT 6.3 Astra
 date: 2026-12-15
 tags:
   - perso
-resume: Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai xollecté une trentaine de vidéos sur 𝕏 et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
+resume: Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur 𝕏 et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
 draft: false
 epingle: false
 ---
 
-Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur [𝕏](https://x.com/) (ex-[Twitter](https://twitter.com/), est-il encore nécessaire de le préciser six ans après le rachat par Musk ?) et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
+Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur [𝕏](https://x.com/) (ex-[Twitter](https://twitter.com/), est-il encore nécessaire de le préciser quatre ans après le rachat par Musk ?) et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
 
-J'ai suivi la sortie de près. Pendant quatre jours, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait la trentaine de démos qui suivent : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même un [PCB](https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9) ( les carte électronique vertes, vous voyez ?).
+J'ai suivi la sortie de près. Pendant quatre jours, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait la trentaine de démos qui suivent : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même un [PCB](https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9) (les cartes électroniques vertes, vous voyez ?).
 
-Je ne voulais pas en faire une simple compil. J'ai donc chargé Claude de classer les vidéos selon ce qu'Astra a produit, et quand c'était annoncé j'ai relevé les temps et coûts.
+Je ne voulais pas en faire une simple compil. J'ai donc chargé Claude de classer les vidéos selon ce qu'Astra a produit, et quand c'était annoncé, j'ai relevé les temps et les coûts.
 
 Une précaution avant de commencer : presque tout ce qui suit vient de ce que disent les auteurs eux-mêmes. Je n'ai rien pu vérifier, sauf ce qui a été publié en open source. Claude a signalé les zones d'ombre.
 
@@ -20,13 +20,17 @@ Une précaution avant de commencer : presque tout ce qui suit vient de ce que di
 
 {{< video src="14-openai.mp4" poster="14-openai.webp" >}}
 
-La vidéo de lancement d'[OpenAI](https://x.com/OpenAI/status/2131466959531442389) montre la Terre vue de l'espace, un centre de données, une baleine, des poissons dessinés qui prennent vie, des wingsuits et une F1 aux couleurs d'Astra. D'après OpenAI, c'est Astra qui l'a réalisée de bout en bout.
+[Pleine qualité sur 𝕏](https://x.com/OpenAI/status/2131466959531442389/video/1)
 
-Le problème, c'est que certains plans ont l'air photoréalistes. OpenAI ne dit pas ce qui a été écrit en code et ce qui vient d'un modèle de génération vidéo. « De bout en bout », ça peut vouloir dire beaucoup de choses.
+D'après [OpenAI](https://x.com/OpenAI/status/2131466959531442389), Astra a réalisé sa vidéo de lancement de bout en bout : la Terre, un centre de données, une baleine, des wingsuits, une F1. Sauf que certains plans ont l'air photoréalistes, et OpenAI ne dit pas ce qui vient du code et ce qui vient d'un modèle vidéo. « De bout en bout », c'est vague.
+
+***
 
 {{< video src="15-leploutos-1.mp4" poster="15-leploutos-1.webp" >}}
 
-[Le PLOUTOS](https://x.com/leploutos/status/2131752678258602409) a eu la bonne idée de refaire l'exercice. Il a donné la même consigne à trois modèles : un film de lancement de 30 secondes pour « NOVA », une IA fictive, avec au moins six scènes, de la typo animée, de la 3D et le logo à la fin. Un seul fichier HTML par modèle, rendu image par image, sans retouche.
+[Pleine qualité sur 𝕏](https://x.com/leploutos/status/2131752678258602409/video/1)
+
+[Le PLOUTOS](https://x.com/leploutos/status/2131752678258602409) a refait l'exercice avec trois modèles et la même consigne : un film de lancement de 30 secondes pour « NOVA », une IA fictive. Un seul fichier HTML par modèle, rendu image par image, sans retouche.
 
 | Modèle | Temps | Tokens | Coût |
 | --- | --- | --- | --- |
@@ -34,173 +38,285 @@ Le problème, c'est que certains plans ont l'air photoréalistes. OpenAI ne dit 
 | Gemini 4 Neon | 4 min 32 | 43 100 | environ 0,65 $ |
 | Claude Fable 5.2 | 40 min 29 | 119 300 | 4,78 $ |
 
-Son verdict : Astra a la meilleure direction artistique, Fable coûte cher (il a « réfléchi » 86 000 tokens avant de pondre la première ligne et a rendu trois réponses vides), Neon a le meilleur rapport qualité-prix. C'est la seule comparaison chiffrée de tout le lot.
+Son verdict : Astra a la meilleure direction artistique, Fable coûte cher (il a « réfléchi » 86 000 tokens avant de pondre la première ligne, et rendu trois réponses vides), Neon a le meilleur rapport qualité-prix. C'est la seule comparaison chiffrée du lot.
 
 ## Les jeux
 
-C'est là que les démos impressionnent le plus, parce qu'on peut y jouer.
-
 {{< video src="07-tokengremlin.mp4" poster="07-tokengremlin.webp" >}}
 
-[Token Gremlin](https://x.com/TokenGremlin/status/2131553197080576035) se balade à vélo dans des champs de tournesols, entre des moulins et un lac. Annoncé : 1 h 11 de travail, un monde 3D qui tourne dans le navigateur, dans un seul fichier HTML de moins de 15 Mo, sans aucune ressource externe.
+[Pleine qualité sur 𝕏](https://x.com/TokenGremlin/status/2131553197080576035/video/1)
+
+[Token Gremlin](https://x.com/TokenGremlin/status/2131553197080576035) se balade à vélo entre les tournesols, les moulins et un lac. Annoncé : 1 h 11 de travail, un seul fichier HTML de moins de 15 Mo, aucune ressource externe.
+
+***
 
 {{< video src="30-tokengremlin.mp4" poster="30-tokengremlin.webp" >}}
 
-Deux jours plus tard, [le même auteur](https://x.com/TokenGremlin/status/2132062028676112460) remet ça avec un jeu de course dans une ville cyberpunk sous la pluie. C'est le tweet le plus détaillé du lot : deux consignes seulement, 1 h 02 de travail, 3,6 % de son forfait Pro à 200 $. Astra a écrit des scripts Python qui ont généré dix projets Blender. Chaque voiture fait plus de 112 000 triangles, avec un pilote dont les bras suivent le volant, une physique à 120 Hz, et des sons de moteur, de pluie et de trains synthétisés en direct. Le tout pèse 9,99 Mo.
+[Pleine qualité sur 𝕏](https://x.com/TokenGremlin/status/2132062028676112460/video/1)
 
-Ces deux jeux sont jouables, ce qui en fait des démos qu'on peut au moins tester soi-même.
+Deux jours plus tard, [le même](https://x.com/TokenGremlin/status/2132062028676112460) remet ça : une course dans une ville cyberpunk sous la pluie. Deux consignes, 1 h 02, 3,6 % de son forfait Pro à 200 $. Astra a écrit les scripts Python qui génèrent dix projets Blender : des voitures de plus de 112 000 triangles avec un pilote qui tient le volant, une physique à 120 Hz, des sons synthétisés en direct. Le tout pèse 9,99 Mo.
+
+***
 
 {{< video src="32-vinceflibustier.mp4" poster="32-vinceflibustier.webp" >}}
 
-[Vincent Flibustier](https://x.com/vinceflibustier/status/2132208081438163182) (le fondateur de NordPresse) a demandé un jeu satirique sur « les retraites géantes des boomers ». Le but : les prévenir qu'ils vont toucher 50 € de moins par mois. Il y a de la livraison à vélo, un service au restaurant, une danse et des boss. Le jeu et sa bande-annonce ont été faits en moins d'une heure, d'après lui, et le jeu est [jouable en ligne](https://vincentflibustier.com/retraitesgeantes/). C'est le seul jeu en français du lot, et le seul qui soit satirique.
+[Pleine qualité sur 𝕏](https://x.com/vinceflibustier/status/2132208081438163182/video/1)
+
+[Vincent Flibustier](https://x.com/vinceflibustier/status/2132208081438163182) (le fondateur de NordPresse) a demandé un jeu satirique sur « les retraites géantes des boomers » : il faut les prévenir qu'ils vont toucher 50 € de moins par mois. Livraison à vélo, service au resto, danse, boss : le jeu et sa bande-annonce auraient été faits en moins d'une heure. Il est [jouable en ligne](https://vincentflibustier.com/retraitesgeantes/), et c'est le seul jeu en français du lot.
+
+***
 
 {{< video src="02c-davis7.mp4" poster="02c-davis7.webp" >}}
 
-[Ben Davis](https://x.com/davis7/status/2131482133311238498) montre un premier jet d'un projet plus gros : un jeu de tir dans un donjon, avec une interface complète, des compétences, des ennemis et des boss, jouable à trois. Il espère sortir une démo jouable le week-end suivant. Dans le même fil, il montre [un environnement 3D](https://x.com/davis7/status/2131482135051792578) jouable, en images seulement.
+[Pleine qualité sur 𝕏](https://x.com/davis7/status/2131482133311238498/video/1)
+
+[Ben Davis](https://x.com/davis7/status/2131482133311238498) montre le premier jet d'un jeu de tir dans un donjon, jouable à trois, avec compétences, ennemis et boss. Démo promise « ce week-end ». Dans le même fil : [un environnement 3D jouable](https://x.com/davis7/status/2131482135051792578), en images seulement.
 
 ## La démoscène : faire beaucoup avec presque rien
 
-La démoscène, ce sont des programmes minuscules qui génèrent à la fois l'image et le son. Ici, la taille du programme compte plus que le rendu.
+Des programmes minuscules qui génèrent l'image et le son. Ici, c'est la taille qui compte.
 
 {{< video src="08-janekm.mp4" poster="08-janekm.webp" >}}
 
-Commençons par le plus petit : [4 Kio](https://x.com/janekm/status/2131509568417284606). La Terre vue de l'espace, un survol de l'océan au coucher du soleil, puis une ville. Le rendu est simple, mais tout tient dans 4 096 octets.
+[Pleine qualité sur 𝕏](https://x.com/janekm/status/2131509568417284606/video/1)
+
+Commençons par le plus petit : [4 Kio](https://x.com/janekm/status/2131509568417284606). La Terre, l'océan au coucher du soleil, une ville. C'est simple, mais tout tient dans 4 096 octets.
+
+***
 
 {{< video src="03-0x00b1.mp4" poster="03-0x00b1.webp" >}}
 
-[Allen Goodman](https://x.com/0x00B1/status/2131492760255369600) dit qu'Astra est le premier modèle à écrire de l'assembleur mieux que lui. Sa démo fait 64 Kio, elle est écrite entièrement en assembleur ARM pour un Mac M5, et elle aurait été réussie du premier coup. Elle se termine sur le logo d'OpenAI.
+[Pleine qualité sur 𝕏](https://x.com/0x00B1/status/2131492760255369600/video/1)
+
+64 Kio en assembleur ARM pour un Mac M5, réussis du premier coup d'après [Allen Goodman](https://x.com/0x00B1/status/2131492760255369600). Pour lui, Astra est le premier modèle qui écrit l'assembleur mieux que lui.
+
+***
 
 {{< video src="28-goodside.mp4" poster="28-goodside.webp" >}}
 
-La plus folle techniquement est celle de [Riley Goodside](https://x.com/goodside/status/2132004419512549836). Une minute de démo dans un exécutable Linux de 16 Kio, écrit octet par octet, sans assembleur ni compilateur. Astra a donc écrit directement le code machine. Elle contient un moteur 3D qui calcule 524 288 particules par image et un synthétiseur stéréo. Impossible à vérifier sans le fichier, mais si c'est vrai, c'est la démo la plus impressionnante de la liste.
+[Pleine qualité sur 𝕏](https://x.com/goodside/status/2132004419512549836/video/1)
+
+La plus folle : [Riley Goodside](https://x.com/goodside/status/2132004419512549836) annonce un exécutable Linux de 16 Kio écrit octet par octet, sans assembleur ni compilateur. Astra a donc écrit directement le code machine, avec un moteur 3D à 524 288 particules par image et un synthé stéréo. Invérifiable sans le fichier, mais si c'est vrai, c'est la démo la plus impressionnante du lot.
+
+***
 
 {{< video src="19-kezzardrix.mp4" poster="19-kezzardrix.webp" >}}
 
-[神田竜](https://x.com/Kezzardrix/status/2131645116062515416) a donné une consigne vague, « comme un benchmark » : composer un morceau et faire danser un homme déprimé, en C++ et GLSL, avec un rendu qu'on peut manipuler en temps réel. Le résultat ressemble à une gravure animée en noir et blanc. C'est la démo la plus étrange du lot, et peut-être la plus artistique.
+[Pleine qualité sur 𝕏](https://x.com/Kezzardrix/status/2131645116062515416/video/1)
+
+[神田竜](https://x.com/Kezzardrix/status/2131645116062515416) a demandé, « comme un benchmark », un morceau de musique et un homme déprimé qui danse, en C++ et GLSL, manipulable en temps réel. Le résultat ressemble à une gravure animée. La plus étrange du lot, et peut-être la plus artistique.
+
+***
 
 {{< video src="06-studio-yebisu.mp4" poster="06-studio-yebisu.webp" >}}
 
-[StudioYebisu](https://x.com/studio_yebisu/status/2131579293029597259) montre un petit film japonais contemplatif : rizière, fontaine en bambou, gare de campagne, lucioles. Tout est en C++, sans aucune image réelle : 19 plans, environ 32,4 millions de polygones, 1 h 07 de travail. Son commentaire : « l'époque de Three.js est finie, place au C++ ».
+[Pleine qualité sur 𝕏](https://x.com/studio_yebisu/status/2131579293029597259/video/1)
+
+Un petit film japonais contemplatif (rizière, gare de campagne, lucioles), tout en C++, sans aucune image réelle : 19 plans, 32,4 millions de polygones, 1 h 07. L'avis de [StudioYebisu](https://x.com/studio_yebisu/status/2131579293029597259) : « l'époque de Three.js est finie, place au C++ ».
+
+***
 
 {{< video src="33-gokayfem.mp4" poster="33-gokayfem.webp" >}}
 
-[gokaygokay](https://x.com/gokayfem/status/2132155118778757339) a écrit 1 000 shaders animés avec Astra en 24 heures : ferrofluide, bois, origami, paysages, vase en céramique. Chaque plan de la vidéo est du code. Surtout, il a tout publié en open source ([glsl-studies](https://github.com/gokayfem/glsl-studies) et [shader-skills](https://github.com/gokayfem/shader-skills)). C'est le seul projet de cette liste qu'on peut vérifier ligne par ligne.
+[Pleine qualité sur 𝕏](https://x.com/gokayfem/status/2132155118778757339/video/1)
+
+[gokaygokay](https://x.com/gokayfem/status/2132155118778757339) a écrit 1 000 shaders animés en 24 heures, et chaque plan de la vidéo est du code. Tout est en open source ([glsl-studies](https://github.com/gokayfem/glsl-studies) et [shader-skills](https://github.com/gokayfem/shader-skills)) : c'est le seul projet de la liste qu'on peut vérifier ligne par ligne.
 
 ## La 3D écrite en code
 
-Ici, Astra ne dessine pas : il écrit le code qui construit la scène, ou il pilote Blender.
+Astra ne dessine pas : il écrit le code qui construit la scène, ou il pilote Blender.
 
 {{< video src="04-sharifshameem.mp4" poster="04-sharifshameem.webp" >}}
 
-[Sharif Shameem](https://x.com/sharifshameem/status/2131470229683548483) a fait reconstituer les bains Sutro de San Francisco, détruits par un incendie en 1966. Il n'en reste presque pas d'images animées, mais Astra aurait retrouvé les plans d'origine et des centaines de vieilles photos pour reconstruire la scène dans Blender. L'auteur dit qu'elle est « historiquement exacte ». Je le crois volontiers sur l'allure générale, mais personne n'a vérifié le détail.
+[Pleine qualité sur 𝕏](https://x.com/sharifshameem/status/2131470229683548483/video/1)
+
+Les bains Sutro de San Francisco, détruits par un incendie en 1966. D'après [Sharif Shameem](https://x.com/sharifshameem/status/2131470229683548483), Astra a retrouvé les plans et des centaines de photos d'époque pour les reconstruire dans Blender. « Historiquement exact », dit-il. Pour l'allure générale, sans doute. Le détail, personne ne l'a vérifié.
+
+***
 
 {{< video src="11-korodesign.mp4" poster="11-korodesign.webp" >}}
 
-[KORO](https://x.com/korodesign/status/2131615964735348974) montre une main humaine modélisée uniquement en code, affichée avec Three.js, sans Blender. Les mains sont le point faible historique des IA d'image. Ici, la main est comparée à la photo de référence et montrée en fil de fer. C'est un petit test, mais il est bien choisi.
+[Pleine qualité sur 𝕏](https://x.com/korodesign/status/2131615964735348974/video/1)
+
+Une main humaine modélisée uniquement en code et affichée avec Three.js, par [KORO](https://x.com/korodesign/status/2131615964735348974). Les mains, c'est le point faible historique des IA d'image : le test est bien choisi.
+
+***
 
 {{< video src="09-petergostev-1.mp4" poster="09-petergostev-1.webp" >}}
 
+[Pleine qualité sur 𝕏](https://x.com/petergostev/status/2131487507871322476/video/1)
+
 {{< video src="09-petergostev-2.mp4" poster="09-petergostev-2.webp" >}}
 
-[Peter Gostev](https://x.com/petergostev/status/2131487507871322476) reproduit un plan d'une keynote Apple, où Craig Federighi court et saute dans les couloirs, avec l'original et la copie en écran partagé. La première vidéo est faite avec Astra 6.3 en C++. La seconde est sa tentative précédente, étiquetée « GPT-6-Astra + Blender ». Regardez l'écart.
+[Pleine qualité sur 𝕏](https://x.com/petergostev/status/2096264296099459079/video/1)
+
+[Peter Gostev](https://x.com/petergostev/status/2131487507871322476) reproduit un plan d'une keynote Apple, où Craig Federighi court dans les couloirs, avec l'original et la copie en écran partagé. La première vidéo est faite avec Astra 6.3 en C++. La seconde est sa tentative précédente, étiquetée « GPT-6-Astra + Blender ». Regardez l'écart.
+
+***
 
 {{< video src="12-chrisgpt.mp4" poster="12-chrisgpt.webp" >}}
 
-[Chris](https://x.com/ChrisGPT/status/2131645663578653095) a fait construire WALL·E dans Blender, avec 84 maillons de chenille, un compacteur qui fonctionne et 24 lamelles d'iris dans les yeux. Mais en lisant bien, l'équipe a ajouté des scans de gravier en 4K et de vraies textures de rouille. Le rendu en 4K a tourné sur dix cartes RTX PRO 6000, pour un coût annoncé de 30 $. Ce chiffre ne couvre que le calcul du rendu : il ne compte ni l'abonnement, ni le temps passé par les humains.
+[Pleine qualité sur 𝕏](https://x.com/ChrisGPT/status/2131645663578653095/video/1)
+
+[Chris](https://x.com/ChrisGPT/status/2131645663578653095) a fait construire WALL·E dans Blender : 84 maillons de chenille, un compacteur qui marche, 24 lamelles d'iris. Mais l'équipe a ajouté des scans de gravier et de vraies textures de rouille. Et les 30 $ annoncés ne couvrent que le rendu sur dix RTX PRO 6000 : ni l'abonnement, ni le temps passé par les humains.
+
+***
 
 {{< video src="31-ehuanglu.mp4" poster="31-ehuanglu.webp" >}}
 
-[el.cine](https://x.com/EHuanglu/status/2132033447434895560) a reconstruit le village de Konoha, de Naruto, en 7 heures : la falaise des Hokage, le pont rouge, l'échoppe de ramen. Le tweet ne dit pas avec quels outils.
+[Pleine qualité sur 𝕏](https://x.com/EHuanglu/status/2132033447434895560/video/1)
+
+Le village de Konoha (Naruto) en 7 heures, par [el.cine](https://x.com/EHuanglu/status/2132033447434895560) : la falaise des Hokage, le pont rouge, l'échoppe de ramen. Les outils ne sont pas précisés.
+
+***
 
 {{< video src="26-samuelalbanie.mp4" poster="26-samuelalbanie.webp" >}}
 
-[Samuel Albanie](https://x.com/SamuelAlbanie/status/2131538096718332321) a fait modéliser Granary Square, à Londres, à partir des données d'OpenStreetMap, avec ses fontaines au sol. La nuit, une baleine lumineuse apparaît au-dessus. 9 minutes en tout, musique comprise. L'auteur lui-même ne sait pas d'où sort la baleine. On dirait un détail qu'Astra a ajouté de lui-même.
+[Pleine qualité sur 𝕏](https://x.com/SamuelAlbanie/status/2131538096718332321/video/1)
+
+[Samuel Albanie](https://x.com/SamuelAlbanie/status/2131538096718332321) a fait modéliser Granary Square, à Londres, à partir d'OpenStreetMap : 9 minutes, musique comprise. La nuit, une baleine lumineuse apparaît, et l'auteur ne sait pas d'où elle sort. Astra a pris des initiatives.
+
+***
 
 {{< video src="02-davis7.mp4" poster="02-davis7.webp" >}}
 
-Le premier tweet du [fil de Ben Davis](https://x.com/davis7/status/2131482130106773628) est une bande-annonce de science-fiction : des vaisseaux, un personnage en armure, une ville en flammes. C'est « un concept très précoce pour quelque chose de beaucoup plus gros ». Les outils ne sont pas précisés.
+[Pleine qualité sur 𝕏](https://x.com/davis7/status/2131482130106773628/video/1)
+
+Le début du [fil de Ben Davis](https://x.com/davis7/status/2131482130106773628) : une bande-annonce de science-fiction, « un concept très précoce pour quelque chose de beaucoup plus gros ». Les outils ne sont pas précisés.
+
+***
 
 {{< video src="02b-davis7.mp4" poster="02b-davis7.webp" >}}
 
-Dans [le même fil](https://x.com/davis7/status/2131482131755131341), une flotte spatiale au-dessus d'une planète, dont chaque élément aurait été créé de zéro.
+[Pleine qualité sur 𝕏](https://x.com/davis7/status/2131482131755131341/video/1)
+
+[La suite du fil](https://x.com/davis7/status/2131482131755131341) : une flotte spatiale dont chaque élément aurait été créé de zéro.
+
+***
 
 {{< video src="17-roach998664.mp4" poster="17-roach998664.webp" >}}
 
-[Jonny](https://x.com/roach998664/status/2131758099224789274) a demandé un portrait de Sam Altman fait avec 10 000 copies du visage de Thibault Sottiaux, de chez OpenAI. On voit une vraie petite appli d'édition d'image, avec un bouton pour créer un « tampon » et un autre pour remplir le canevas. Le tweet ne dit pas si c'est Astra qui a codé l'appli.
+[Pleine qualité sur 𝕏](https://x.com/roach998664/status/2131758099224789274/video/1)
+
+[Jonny](https://x.com/roach998664/status/2131758099224789274) a demandé un portrait de Sam Altman fait de 10 000 visages de Thibault Sottiaux, de chez OpenAI. On voit une vraie petite appli d'édition d'image, mais le tweet ne dit pas si c'est Astra qui l'a codée.
 
 ## La vidéo sans caméra
 
-Des clips et du motion design, rendus à partir de code et pas filmés.
+Des clips et du motion design rendus à partir de code, pas filmés.
 
 {{< video src="05-rohit3a.mp4" poster="05-rohit3a.webp" >}}
 
-[rohit](https://x.com/rohit3a/status/2131487814206493130) a demandé à Astra de faire son propre clip de présentation. Résultat : un personnage sombre sur un trône, et des cartes de tarot où Claude et Gemini sont barrés, ou réduits à des pions. Fait du premier coup, d'après l'auteur. Astra n'est pas modeste.
+[Pleine qualité sur 𝕏](https://x.com/rohit3a/status/2131487814206493130/video/1)
+
+[rohit](https://x.com/rohit3a/status/2131487814206493130) a demandé à Astra son propre clip de présentation, réussi du premier coup. Au programme : un trône, et des cartes de tarot où Claude et Gemini sont barrés ou réduits à des pions. Astra n'est pas modeste.
+
+***
 
 {{< video src="16-finnardley.mp4" poster="16-finnardley.webp" >}}
 
-[Finn](https://x.com/finnardley/status/2131719018994139469) a produit une vidéo de vulgarisation sur un trou noir d'un millimètre, dans un style copié presque trait pour trait sur celui de Kurzgesagt. Il annonce « une seule consigne, zéro vidéo IA », et trouve « délirant » de penser que ce n'est pas la même qualité que l'original. Son tweet renvoie aussi vers son site pour récupérer sa méthode.
+[Pleine qualité sur 𝕏](https://x.com/finnardley/status/2131719018994139469/video/1)
+
+Un trou noir d'un millimètre, expliqué dans un style copié presque trait pour trait sur celui de Kurzgesagt. Pour [Finn](https://x.com/finnardley/status/2131719018994139469) : « une seule consigne, zéro vidéo IA », et la même qualité que l'original. Son tweet fait aussi la pub de son plugin.
+
+***
 
 {{< video src="20-ydmdv.mp4" poster="20-ydmdv.webp" >}}
 
-[Yarik](https://x.com/ydmdv/status/2131747260471922905) en fait un petit manifeste : « Le motion design est mort. Le graphisme est mort. L'IA les a tués. Alors pourquoi ça nous touche encore ? » Et à la question « une seule consigne ? », il répond : « Haha ». Autrement dit, il y a eu beaucoup d'allers-retours.
+[Pleine qualité sur 𝕏](https://x.com/ydmdv/status/2131747260471922905/video/1)
+
+« Le motion design est mort. Le graphisme est mort. L'IA les a tués. Alors pourquoi ça nous touche encore ? » Quand on demande à [Yarik](https://x.com/ydmdv/status/2131747260471922905) si ça s'est fait en une seule consigne, il répond « Haha ». Donc non.
+
+***
 
 {{< video src="10-toyxyz3.mp4" poster="10-toyxyz3.webp" >}}
 
-[toyxyz](https://x.com/toyxyz3/status/2131669576094249384) montre un timelapse de dessin : un personnage d'anime passe de l'esquisse à la couleur, pendant qu'un panneau de calques se remplit à côté. Sauf que personne n'a dessiné : Astra simule le travail d'un illustrateur. C'est la troisième vidéo la plus vue de ma liste, avec 7,9 millions de vues.
+[Pleine qualité sur 𝕏](https://x.com/toyxyz3/status/2131669576094249384/video/1)
+
+Un timelapse de dessin, de l'esquisse à la couleur, calques compris, posté par [toyxyz](https://x.com/toyxyz3/status/2131669576094249384). Sauf que personne n'a dessiné : Astra imite le travail d'un illustrateur. 7,9 millions de vues.
+
+***
 
 {{< video src="13-arealhumantony-1.mp4" poster="13-arealhumantony-1.webp" >}}
 
+[Pleine qualité sur 𝕏](https://x.com/arealhumantony/status/2131539312542114103/video/1)
+
 {{< video src="13-arealhumantony-2.mp4" poster="13-arealhumantony-2.webp" >}}
 
-La consigne, reprise de Matthew Berman, était : « fais la vidéo la plus AI-slop possible ». [Astra s'exécute](https://x.com/arealhumantony/status/2131539312542114103) : un chaton en pleurs qui devient roi, puis la pub d'une « eau IA » à 99 $ par mois, « 300 % plus mouillée ». C'est drôle, et c'est sans doute la vidéo la plus lucide du lot.
+[Pleine qualité sur 𝕏](https://x.com/MatthewBerman/status/2131483662709592168/video/1)
+
+La consigne : « fais la vidéo la plus AI-slop possible ». La première vidéo est celle d'[a Tony](https://x.com/arealhumantony/status/2131539312542114103) : un chaton en pleurs qui finit roi. La seconde est l'originale de [Matthew Berman](https://x.com/MatthewBerman/status/2131483662709592168) : la pub d'une « eau IA » à 99 $ par mois, « 300 % plus mouillée ». C'est drôle, et c'est sans doute le plus lucide du lot.
 
 ## Astra chef d'orchestre d'autres IA
 
-Dans ces trois démos, Astra ne travaille pas seul : il s'appuie sur des moteurs 3D ou sur d'autres IA de génération d'images et de vidéo. Sa part exacte est difficile à mesurer.
+Ici, Astra s'appuie sur des moteurs 3D ou d'autres IA d'image et de vidéo. Difficile de dire ce qu'il a fait lui-même.
 
 {{< video src="21-xikhar.mp4" poster="21-xikhar.webp" >}}
 
-[Shikhar](https://x.com/xikhar/status/2131710174582960467) montre une ville futuriste en vue à la troisième personne, avec des voitures et des passants. Annoncé : 12 heures de travail, avec Unreal, fal et Blender. C'est la deuxième vidéo la plus vue de ma liste, avec 13,2 millions de vues, juste derrière l'annonce d'OpenAI.
+[Pleine qualité sur 𝕏](https://x.com/xikhar/status/2131710174582960467/video/1)
+
+Une ville futuriste, avec voitures et passants, en 12 heures avec Unreal, fal et Blender, par [Shikhar](https://x.com/xikhar/status/2131710174582960467). 13,2 millions de vues : la plus vue après celle d'OpenAI.
+
+***
 
 {{< video src="27-h4nkdog.mp4" poster="27-h4nkdog.webp" >}}
 
-[Hank](https://x.com/h4nkdog/status/2131838661339529245) présente Astra comme un directeur artistique : les images de concept art (statues géantes, cités, vaisseaux) viennent de Midjourney 9, et Astra les a choisies et montées en passant par fal.
+[Pleine qualité sur 𝕏](https://x.com/h4nkdog/status/2131838661339529245/video/1)
+
+Astra en directeur artistique, selon [Hank](https://x.com/h4nkdog/status/2131838661339529245) : le concept art vient de Midjourney 9, Astra l'a choisi et monté en passant par fal.
+
+***
 
 {{< video src="34-socialwithaayan.mp4" poster="34-socialwithaayan.webp" >}}
 
-[Muhammad Ayan](https://x.com/socialwithaayan/status/2132460956869705833) montre Ronflex et Tortank qui se battent dans les rues de Paris, avec des explosions. Il parle d'« images volées d'un film hollywoodien à 200 millions de dollars ». La vidéo est générée par Seedance 2.5, un modèle vidéo, donc Astra n'a sans doute rendu aucune de ces images lui-même.
+[Pleine qualité sur 𝕏](https://x.com/socialwithaayan/status/2132460956869705833/video/1)
+
+Ronflex et Tortank qui se battent dans Paris, « comme dans un film hollywoodien à 200 millions de dollars » d'après [Muhammad Ayan](https://x.com/socialwithaayan/status/2132460956869705833). Les images viennent de Seedance 2.5, un modèle vidéo : Astra n'en a sans doute rendu aucune.
 
 ## Le monde physique
 
 {{< video src="18-kellyv-ai.mp4" poster="18-kellyv-ai.webp" >}}
 
-[KellyV](https://x.com/Kellyv_ai/status/2131740127005483303) montre le routage d'une carte électronique dense : multicouche, avec des composants BGA, 564 boîtiers, 9 627 segments de piste et 1 450 vias. Avec GPT-5.6, ce travail lui avait pris un mois ; avec Astra, presque une journée. La vidéo montre le routage, mais pas une carte fabriquée qui fonctionne.
+[Pleine qualité sur 𝕏](https://x.com/Kellyv_ai/status/2131740127005483303/video/1)
+
+Le routage d'un PCB dense et multicouche : 564 composants, 9 627 segments de piste, 1 450 vias. D'après [KellyV](https://x.com/Kellyv_ai/status/2131740127005483303), il lui avait fallu un mois avec GPT-5.6, et presque une journée avec Astra. Reste à voir la carte fabriquée, et qu'elle marche.
+
+***
 
 {{< video src="29-josegarciaor.mp4" poster="29-josegarciaor.webp" >}}
 
-[José Carlos](https://x.com/josegarciaor/status/2132056423597322548) avait plusieurs ESP32 chez lui. Il a demandé à Astra de détecter les mouvements uniquement grâce aux ondes Wi-Fi, sans caméra ni capteur. Filmé au téléphone : quand il bouge la main, la visualisation à l'écran réagit. C'est la démo la plus modeste visuellement et la plus concrète.
+[Pleine qualité sur 𝕏](https://x.com/josegarciaor/status/2132056423597322548/video/1)
 
-[Ton avis sur 18 et 29, en tant qu'élève de CIEL ?]
+[José Carlos](https://x.com/josegarciaor/status/2132056423597322548) a demandé à Astra de détecter les mouvements avec les seules ondes Wi-Fi de ses ESP32, sans caméra ni capteur. Il bouge la main, l'écran réagit. Pas spectaculaire, mais c'est la démo la plus concrète.
 
 ## Les comparaisons
 
-Plusieurs personnes ont mis Astra face à ses concurrents ou à ses anciennes versions.
-
 {{< video src="25-0chob.mp4" poster="25-0chob.webp" >}}
 
-[Ochob](https://x.com/0chob/status/2131729096291889653) a donné la même consigne à Astra et à Claude Fable 5.2 : un rallye de nuit sur une route de montagne gelée, puis sur un lac gelé, en Three.js, 16 secondes. Il reconnaît que Fable s'en sort bien, mais préfère les rochers, la neige soulevée par les pneus et le brouillard d'Astra.
+[Pleine qualité sur 𝕏](https://x.com/0chob/status/2131729096291889653/video/1)
+
+Même consigne pour Astra et Claude Fable 5.2 chez [Ochob](https://x.com/0chob/status/2131729096291889653) : un rallye de nuit sur une route gelée, puis sur un lac, en Three.js. Fable s'en sort bien, mais il préfère les rochers, la neige et le brouillard d'Astra.
+
+***
 
 {{< video src="24-ennoiavectra-2.mp4" poster="24-ennoiavectra-2.webp" >}}
 
+[Pleine qualité sur 𝕏](https://x.com/flavioAd/status/1988697264869769411/video/1)
+
 {{< video src="24-ennoiavectra-1.mp4" poster="24-ennoiavectra-1.webp" >}}
 
-Le « test de l'hexagone », ce sont des balles qui rebondissent dans des hexagones qui tournent. C'est un test classique pour les modèles. [Ennoia Vectra](https://x.com/EnnoiaVectra/status/2131751599089537352) a demandé à Astra de mettre à jour une ancienne version faite pour la sortie de GPT-5.1. La version simple devient un voyage avec des sphères, un trou noir et des planètes.
+[Pleine qualité sur 𝕏](https://x.com/EnnoiaVectra/status/2131751599089537352/video/1)
+
+Le « test de l'hexagone » : des balles qui rebondissent dans des hexagones qui tournent, un classique. La première vidéo est [la version de GPT-5.1](https://x.com/flavioAd/status/1988697264869769411). La seconde est [la mise à jour](https://x.com/EnnoiaVectra/status/2131751599089537352) demandée à Astra, qui part en trou noir et en planètes.
+
+***
 
 {{< video src="22-vinceflibustier.mp4" poster="22-vinceflibustier.webp" >}}
 
-[Vincent Flibustier](https://x.com/vinceflibustier/status/2131845088149995909) partage la même idée de jeu de sous-marin réalisée à sept mois d'écart : en mai 2026 avec GPT-5.5, en décembre avec Astra. L'écart est énorme. Attention, les vidéos sont créditées « @theo on X » : il les relaie, il ne les a pas faites.
+[Pleine qualité sur 𝕏](https://x.com/vinceflibustier/status/2131845088149995909/video/1)
 
-Ces comparaisons sont parlantes, mais aucune ne suit un vrai protocole. Chacun publie le duel qu'il a fait, et on peut se douter qu'on voit surtout ceux où son modèle préféré gagne. La plus rigoureuse reste celle de Le PLOUTOS, plus haut, parce qu'elle donne le temps et le coût.
+La même idée de jeu de sous-marin à sept mois d'écart : GPT-5.5 en mai 2026, Astra en décembre. [Vincent Flibustier](https://x.com/vinceflibustier/status/2131845088149995909) relaie ici des vidéos de @theo. L'écart est énorme.
+
+Aucune de ces comparaisons ne suit un vrai protocole, et chacun publie surtout les duels que son modèle préféré a gagnés. La plus sérieuse reste celle de Le PLOUTOS, tout en haut.
 
 ## Les chiffres annoncés
 
@@ -220,10 +336,12 @@ Ces comparaisons sont parlantes, mais aucune ne suit un vrai protocole. Chacun p
 | Démo en assembleur ARM (03) |  | 64 Kio |
 | Démo de 4 Kio (08) |  | 4 Kio |
 
-Les écarts sont énormes : de 9 minutes à 24 heures. Ce qui compte surtout, c'est ce que chacun inclut dans son chiffre. Les 30 $ de WALL·E ne comptent que le rendu. Les 12 heures de la ville futuriste comptent le travail de quelqu'un qui maîtrise déjà Unreal.
+De 9 minutes à 24 heures. Mais chacun compte à sa façon : les 30 $ de WALL·E ne couvrent que le rendu, et les 12 heures de la ville futuriste sont celles de quelqu'un qui maîtrise déjà Unreal.
 
 ## Pour finir
 
 {{< video src="01-miles-mazy.mp4" poster="01-miles-mazy.webp" >}}
 
-Sans commentaires ^^. Moi je n'ai hélas pas les moyens de changer de crèmerie tout les quinze jours...
+[Pleine qualité sur 𝕏](https://x.com/miles_mazy/status/2131590614877970798/video/1)
+
+Sans commentaire ^^. Moi, je n'ai hélas pas les moyens de changer de crèmerie tous les quinze jours...
