@@ -1,12 +1,14 @@
 ---
-title: "GPT-6.3 Astra : trois jours de démos, décortiquées"
+title: 'GPT-6.3 Astra : trois jours de démos, décortiquées'
 date: 2026-12-15
-tags: [perso]
+tags:
+  - perso
+resume: Le 11 décembre 2026, OpenAI sort GPT-6.3 Astra. J'ai suivi ça sur X.com, collecté une trentaine de vidéos et laissé Claude Opus 5.5 rédiger cet article. Il n'y a aucune correction.
 draft: true
-resume: "Le 11 décembre 2026, OpenAI sort GPT-6.3 Astra. J'ai suivi les quatre jours qui ont suivi et rassemblé une trentaine de démos. Ce qu'elles montrent vraiment, ce qu'elles coûtent, et ce qui reste flou."
+epingle: false
 ---
 
-Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. Le tweet d'annonce tenait en une phrase : le modèle « peut construire de bout en bout des choses qu'aucun modèle ne pouvait faire avant. Y compris cette vidéo ».
+les quatre jours qui ont suivi et rassemblé une trentaine de démos. Ce qu'elles montrent vraiment, ce qu'elles coûtent, et ce qui reste flou.Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. Le tweet d'annonce tenait en une phrase : le modèle « peut construire de bout en bout des choses qu'aucun modèle ne pouvait faire avant. Y compris cette vidéo ».
 
 J'ai suivi la sortie de près. Pendant quatre jours, du 11 au 14 décembre, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait une trentaine de démos : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même une carte électronique.
 
@@ -27,7 +29,7 @@ Le problème, c'est que certains plans ont l'air photoréalistes. OpenAI ne dit 
 [Le PLOUTOS](https://x.com/leploutos/status/2131752678258602409) a eu la bonne idée de refaire l'exercice. Il a donné la même consigne à trois modèles : un film de lancement de 30 secondes pour « NOVA », un modèle d'IA inventé, avec au moins six scènes, de la typo animée, de la 3D et le logo à la fin. Un seul fichier HTML par modèle, rendu image par image, sans retouche.
 
 | Modèle | Temps | Tokens | Coût |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | GPT-6.3 Astra | 7 min 34 | 25 900 | environ 1 $ |
 | Gemini 4 Neon | 4 min 32 | 43 100 | environ 0,65 $ |
 | Claude Fable 5.2 | 40 min 29 | 119 300 | 4,78 $ |
@@ -203,20 +205,20 @@ Ces comparaisons sont parlantes, mais aucune ne suit un vrai protocole. Chacun p
 ## Les chiffres annoncés
 
 | Démo | Temps annoncé | Autre chiffre |
-|---|---|---|
+| --- | --- | --- |
 | Course cyberpunk (30) | 1 h 02 | 2 consignes, 3,6 % du forfait Pro, 9,99 Mo |
 | Village à vélo (07) | 1 h 11 | moins de 15 Mo |
 | Retraites géantes (32) | moins d'1 h | jeu + bande-annonce |
 | Film japonais (06) | 1 h 07 | 19 plans, 32,4 millions de polygones |
 | Granary Square (26) | 9 min | musique comprise |
-| Village de Naruto (31) | 7 h | |
+| Village de Naruto (31) | 7 h |  |
 | Ville futuriste (21) | 12 h | avec Unreal, fal, Blender |
 | 1 000 shaders (33) | 24 h | open source |
-| WALL·E (12) | | rendu : 30 $ sur 10 RTX PRO 6000 |
+| WALL·E (12) |  | rendu : 30 $ sur 10 RTX PRO 6000 |
 | Carte électronique (18) | presque 1 jour | contre 1 mois avec GPT-5.6 |
-| Démo en code machine (28) | | 16 Kio |
-| Démo en assembleur ARM (03) | | 64 Kio |
-| Démo de 4 Kio (08) | | 4 Kio |
+| Démo en code machine (28) |  | 16 Kio |
+| Démo en assembleur ARM (03) |  | 64 Kio |
+| Démo de 4 Kio (08) |  | 4 Kio |
 
 Les écarts sont énormes : de 9 minutes à 24 heures. Ce qui compte surtout, c'est ce que chacun inclut dans son chiffre. Les 30 $ de WALL·E ne comptent que le rendu. Les 12 heures de la ville futuriste comptent le travail de quelqu'un qui maîtrise déjà Unreal.
 
