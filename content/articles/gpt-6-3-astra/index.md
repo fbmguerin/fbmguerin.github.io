@@ -222,22 +222,8 @@ Ces comparaisons sont parlantes, mais aucune ne suit un vrai protocole. Chacun p
 
 Les écarts sont énormes : de 9 minutes à 24 heures. Ce qui compte surtout, c'est ce que chacun inclut dans son chiffre. Les 30 $ de WALL·E ne comptent que le rendu. Les 12 heures de la ville futuriste comptent le travail de quelqu'un qui maîtrise déjà Unreal.
 
-## Ce que je retiens
-
-**« One-shot », vraiment ?** Beaucoup de tweets annoncent un résultat obtenu du premier coup. D'autres, plus honnêtes, parlent de 12 heures de travail ou répondent « Haha » à la question. Entre les deux, il y a des humains qui choisissent, corrigent et montent.
-
-**Qui a fait quoi ?** Il y a une vraie différence entre la démo de 16 Kio écrite octet par octet et la bagarre de Pokémon générée par Seedance. Dans un cas, Astra fait tout. Dans l'autre, il coordonne d'autres outils. Les deux sont présentés comme « fait avec Astra ».
-
-**Ce qu'on peut vérifier.** Les 1 000 shaders sont en open source, et trois jeux sont annoncés comme jouables en ligne. Tout le reste, on ne peut que le croire sur parole.
-
-**Les droits.** WALL·E, Naruto, Pokémon, le style Kurzgesagt, le visage de vraies personnes : beaucoup de démos reprennent des œuvres et des gens qui n'ont rien demandé.
-
-**Ce qui fait des vues.** Chiffres relevés le 15 décembre 2026. La démo la plus pointue techniquement, celle en code machine, fait 345 000 vues. Le faux timelapse de dessin en fait 7,9 millions, et la ville d'Unreal 13,2 millions. Ce qui impressionne le public, ce n'est pas forcément ce qui est difficile.
-
-[Ton avis général ici.]
-
 ## Pour finir
 
 {{< video src="01-miles-mazy.mp4" poster="01-miles-mazy.webp" >}}
 
-[Miles Ma](https://x.com/miles_mazy/status/2131590614877970798) ressort une animation qui « marche à chaque sortie de modèle » : une tribu d'hommes des cavernes se prosterne devant GPT, court adorer Gemini, puis Claude, puis revient à GPT. Rien ne dit qu'elle a été faite par Astra, mais elle résume bien la course entre les entreprises d'IA. Le mois prochain, ce sera sans doute au tour d'un autre.
+Sans commentaires ^^. Moi je n'ai hélas pas les moyens de changer de crèmerie tout les quinze jours...
