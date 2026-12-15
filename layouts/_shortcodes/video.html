@@ -1,0 +1,11 @@
+{{- /* {{< video src="nom.mp4" poster="apercu.webp" legende="…" >}} : vidéo rangée dans le
+       dossier de l'article, insérée par le bouton « Vidéo » de Sveltia (static/admin/index.html).
+       Rien n'est téléchargé avant le clic (preload="none") et jamais de lecture automatique.
+       L'image d'aperçu est facultative : sans elle, un cadre vide jusqu'au clic. */ -}}
+{{- $src := .Get "src" -}}
+{{- with .Page.Resources.Get $src }}{{ $src = .RelPermalink }}{{ else }}{{ warnf "%s : vidéo introuvable dans le dossier de l'article : %s" .Page.File.Path $src }}{{ end -}}
+{{- $poster := .Get "poster" -}}
+{{- with $poster }}{{ with $.Page.Resources.Get . }}{{ $poster = .RelPermalink }}{{ else }}{{ warnf "%s : image d'aperçu introuvable dans le dossier de l'article : %s" $.Page.File.Path $poster }}{{ end }}{{ end -}}
+<figure><video src="{{ $src }}" controls playsinline preload="none"{{ with $poster }} poster="{{ . }}"{{ end }}></video>
+{{- with .Get "legende" }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>
+{{- /**/ -}}

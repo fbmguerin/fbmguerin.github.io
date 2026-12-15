@@ -10,5 +10,48 @@
 <!-- Sveltia CMS, version figée (à monter à la main). Lit config.yml dans ce dossier.
      Seule page du site qui charge un script externe ; elle ne sert qu'à l'auteur. -->
 <script src="https://unpkg.com/@sveltia/cms@0.265.0/dist/sveltia-cms.js"></script>
+<script>
+// Bouton « Vidéo » de l'éditeur. Il écrit dans le texte une ligne
+//   {{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}
+// que le gabarit layouts/_shortcodes/video.html affiche. Le fichier choisi est rangé
+// dans le dossier de l'article, comme les images.
+CMS.registerEditorComponent({
+  id: 'video',
+  label: 'Vidéo',
+  icon: 'movie',
+  trigger: 'button',
+  fields: [
+    { name: 'src', label: 'Vidéo', widget: 'file', accept: 'video/mp4,video/webm',
+      hint: 'MP4 de quelques Mo : un gros fichier peut faire échouer l\'enregistrement (voir README).' },
+    { name: 'poster', label: 'Image d\'aperçu', widget: 'image', required: false,
+      hint: 'Conseillée : sans elle, le lecteur reste vide jusqu\'au clic.' },
+    { name: 'legende', label: 'Légende', widget: 'string', required: false },
+  ],
+  pattern: /^\{\{< video src="(?<src>[^"]*)"(?: poster="(?<poster>[^"]*)")?(?: legende="(?<legende>[^"]*)")? >\}\}$/m,
+  toBlock: ({ src = '', poster = '', legende = '' }) => {
+    const propre = (texte) => String(texte).replace(/"/g, '”').replace(/\s+/g, ' ').trim();
+    return `{{< video src="${propre(src)}"`
+      + (poster ? ` poster="${propre(poster)}"` : '')
+      + (legende ? ` legende="${propre(legende)}"` : '')
+      + ' >}}';
+  },
+  toPreview: ({ src = '', poster = '', legende = '' }, getAsset) => {
+    const figure = document.createElement('figure');
+    const video = document.createElement('video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.style.maxWidth = '100%';
+    if (src) video.src = getAsset(src)?.url ?? src;
+    if (poster) video.poster = getAsset(poster)?.url ?? poster;
+    figure.append(video);
+    if (legende) {
+      const legendeEl = document.createElement('figcaption');
+      legendeEl.textContent = legende;
+      figure.append(legendeEl);
+    }
+    return figure;
+  },
+});
+</script>
 </body>
 </html>
