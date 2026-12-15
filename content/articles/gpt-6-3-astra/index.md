@@ -4,7 +4,7 @@ date: 2026-12-15
 tags:
   - perso
 resume: Le 11 décembre 2026, OpenAI sort GPT-6.3 Astra. J'ai suivi ça sur X.com, collecté une trentaine de vidéos et laissé Claude Opus 5.5 rédiger cet article. Il n'y a aucune correction.
-draft: true
+draft: false
 epingle: false
 ---
 
