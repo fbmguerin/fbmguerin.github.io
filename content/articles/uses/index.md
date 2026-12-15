@@ -18,11 +18,13 @@ epingle: false
 
 - **Intel NUC** : ma machine desktop avec deux SSD (128 Go et 200 Go) et 16 Go de DDR4.
     - **Écran** : random iiyama, il faut d'ailleurs que je le remplace
-    - **Clavier** : random sapin de Noël mécanique "Cerberus". A remplacer aussi, il se salit trop vite et c'est très chronophage à nettoyer. Filaire.
+    - **Clavier** : ~~random sapin de Noël mécanique "Cerberus". A remplacer aussi, il se salit trop vite et c'est très chronophage à nettoyer. Filaire.~~
+Je l'ai remplacé par un clavier normal basique, bien plus facile à nettoyer. C'est mieux, mais j'ai perdu le rétroéclairage.
     - **Souris** : Lenovo filaire. Idéalement je voudrais un clavier filaire et une souris sans fil...
 - **Packard Bell** :  pour les déplacements. Cheap.
 - **Framework Laptop 13** : celui que je ne touche presque pas. Pour parader.
-- **POCO X3 NFC (surya)** : acheté 60 € sur leboncoin. Un des rarissimes smartphones à être compatible Nura (anciennement PostmarketOS), Ubuntu Touch, LineageOS/crDroid...
+- **~~POCO X3 NFC (surya)~~** ~~: acheté 60 € sur leboncoin. Un des rarissimes smartphones à être compatible Nura (anciennement PostmarketOS), Ubuntu Touch, LineageOS/crDroid...~~
+J'ai étoilé l'écran, je vais donc le transformer en serveur (linux peut fonctionner dessus nativement).
 
 ## Logiciels
 
