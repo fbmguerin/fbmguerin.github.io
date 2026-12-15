@@ -1,22 +1,22 @@
 ---
-title: 'GPT-6.3 Astra : trois jours de démos, décortiquées'
+title: Compilation de travaux réalisés avec GPT 6.3 Astra
 date: 2026-12-15
 tags:
   - perso
-resume: Le 11 décembre 2026, OpenAI sort GPT-6.3 Astra. J'ai suivi ça sur X.com, collecté une trentaine de vidéos et laissé Claude Opus 5.5 rédiger cet article. Il n'y a aucune correction.
+resume: Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai xollecté une trentaine de vidéos sur 𝕏 et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
 draft: false
 epingle: false
 ---
 
-les quatre jours qui ont suivi et rassemblé une trentaine de démos. Ce qu'elles montrent vraiment, ce qu'elles coûtent, et ce qui reste flou.Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. Le tweet d'annonce tenait en une phrase : le modèle « peut construire de bout en bout des choses qu'aucun modèle ne pouvait faire avant. Y compris cette vidéo ».
+Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur [𝕏](https://x.com/) (ex-[Twitter](https://twitter.com/), est-il encore nécessaire de le préciser six ans après le rachat par Musk ?) et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
 
-J'ai suivi la sortie de près. Pendant quatre jours, du 11 au 14 décembre, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait une trentaine de démos : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même une carte électronique.
+J'ai suivi la sortie de près. Pendant quatre jours, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait la trentaine de démos qui suivent : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même un [PCB](https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9) ( les carte électronique vertes, vous voyez ?).
 
-Je ne voulais pas en faire une simple compil. J'ai donc classé les vidéos selon ce qu'Astra produit vraiment, et j'ai relevé les temps et les coûts annoncés.
+Je ne voulais pas en faire une simple compil. J'ai donc chargé Claude de classer les vidéos selon ce qu'Astra a produit, et quand c'était annoncé j'ai relevé les temps et coûts.
 
-Une précaution avant de commencer : presque tout ce qui suit vient de ce que disent les auteurs eux-mêmes. Je n'ai rien pu vérifier, sauf ce qui a été publié en open source. Quand un point est flou, je le signale.
+Une précaution avant de commencer : presque tout ce qui suit vient de ce que disent les auteurs eux-mêmes. Je n'ai rien pu vérifier, sauf ce qui a été publié en open source. Claude a signalé les zones d'ombre.
 
-## L'annonce : une vidéo faite par le modèle lui-même
+## L'annonce : une vidéo faite par Astra lui-même
 
 {{< video src="14-openai.mp4" poster="14-openai.webp" >}}
 
@@ -26,7 +26,7 @@ Le problème, c'est que certains plans ont l'air photoréalistes. OpenAI ne dit 
 
 {{< video src="15-leploutos-1.mp4" poster="15-leploutos-1.webp" >}}
 
-[Le PLOUTOS](https://x.com/leploutos/status/2131752678258602409) a eu la bonne idée de refaire l'exercice. Il a donné la même consigne à trois modèles : un film de lancement de 30 secondes pour « NOVA », un modèle d'IA inventé, avec au moins six scènes, de la typo animée, de la 3D et le logo à la fin. Un seul fichier HTML par modèle, rendu image par image, sans retouche.
+[Le PLOUTOS](https://x.com/leploutos/status/2131752678258602409) a eu la bonne idée de refaire l'exercice. Il a donné la même consigne à trois modèles : un film de lancement de 30 secondes pour « NOVA », une IA fictive, avec au moins six scènes, de la typo animée, de la 3D et le logo à la fin. Un seul fichier HTML par modèle, rendu image par image, sans retouche.
 
 | Modèle | Temps | Tokens | Coût |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Le problème, c'est que certains plans ont l'air photoréalistes. OpenAI ne dit 
 | Gemini 4 Neon | 4 min 32 | 43 100 | environ 0,65 $ |
 | Claude Fable 5.2 | 40 min 29 | 119 300 | 4,78 $ |
 
-Son verdict : Astra a la meilleure direction artistique, Fable coûte cher (il a « réfléchi » 86 000 tokens avant d'écrire une ligne et a rendu trois réponses vides), Neon a le meilleur rapport qualité-prix. C'est la seule comparaison chiffrée de tout le lot.
+Son verdict : Astra a la meilleure direction artistique, Fable coûte cher (il a « réfléchi » 86 000 tokens avant de pondre la première ligne et a rendu trois réponses vides), Neon a le meilleur rapport qualité-prix. C'est la seule comparaison chiffrée de tout le lot.
 
 ## Les jeux
 
@@ -52,7 +52,7 @@ Ces deux jeux sont jouables, ce qui en fait des démos qu'on peut au moins teste
 
 {{< video src="32-vinceflibustier.mp4" poster="32-vinceflibustier.webp" >}}
 
-[Vincent Flibustier](https://x.com/vinceflibustier/status/2132208081438163182) a demandé un jeu satirique sur « les retraites géantes des boomers ». Le but : les prévenir qu'ils vont toucher 50 € de moins par mois. Il y a de la livraison à vélo, un service au restaurant, une danse et des boss. Le jeu et sa bande-annonce ont été faits en moins d'une heure, d'après lui, et le jeu est [jouable en ligne](https://vincentflibustier.com/retraitesgeantes/). C'est le seul jeu en français du lot, et le seul qui soit satirique.
+[Vincent Flibustier](https://x.com/vinceflibustier/status/2132208081438163182) (le fondateur de NordPresse) a demandé un jeu satirique sur « les retraites géantes des boomers ». Le but : les prévenir qu'ils vont toucher 50 € de moins par mois. Il y a de la livraison à vélo, un service au restaurant, une danse et des boss. Le jeu et sa bande-annonce ont été faits en moins d'une heure, d'après lui, et le jeu est [jouable en ligne](https://vincentflibustier.com/retraitesgeantes/). C'est le seul jeu en français du lot, et le seul qui soit satirique.
 
 {{< video src="02c-davis7.mp4" poster="02c-davis7.webp" >}}
 
@@ -102,7 +102,7 @@ Ici, Astra ne dessine pas : il écrit le code qui construit la scène, ou il pil
 
 {{< video src="09-petergostev-2.mp4" poster="09-petergostev-2.webp" >}}
 
-[Peter Gostev](https://x.com/petergostev/status/2131487507871322476) reproduit un plan d'une keynote Apple, où Craig Federighi court et saute dans les couloirs, avec l'original et la copie en écran partagé. La première vidéo est faite avec Astra 6.3 en C++. La seconde est sa tentative précédente, étiquetée « GPT-6-Astra + Blender ». Mettre les deux côte à côte montre l'écart d'une version à l'autre.
+[Peter Gostev](https://x.com/petergostev/status/2131487507871322476) reproduit un plan d'une keynote Apple, où Craig Federighi court et saute dans les couloirs, avec l'original et la copie en écran partagé. La première vidéo est faite avec Astra 6.3 en C++. La seconde est sa tentative précédente, étiquetée « GPT-6-Astra + Blender ». Regardez l'écart.
 
 {{< video src="12-chrisgpt.mp4" poster="12-chrisgpt.webp" >}}
 
