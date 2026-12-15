@@ -19,6 +19,7 @@ Rien à installer : Sveltia est chargé depuis unpkg, en version figée dans `st
 1. Créez un jeton GitHub : *Settings → Developer settings → Fine-grained tokens*, limité à ce dépôt, permission *Contents : Read and write*.
 2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page), puis *Sign in with Token*.
 3. Chaque enregistrement est un commit sur `main`. Les images sont réduites en WebP et rangées dans le dossier de l'article.
+4. Le bouton **Vidéo** (icône de pellicule) insère une vidéo : fichier MP4, image d'aperçu conseillée, légende. Les fichiers vont dans le dossier de l'article, et le texte reçoit une ligne `{{< video src="nom.mp4" … >}}`. Gardez les vidéos légères (quelques Mo) : l'envoi passe par l'API GitHub, qui coupe les requêtes trop lentes, et le site publié ne doit pas dépasser 1 Go. Une grosse vidéo s'ajoute plutôt par git, à côté de `index.md`, avec la même ligne écrite à la main.
 
 ## Calendrier GitHub (pied de page)
 
@@ -49,6 +50,7 @@ epingle_jusqu_au: 2027-01-31   # …jusqu'à cette date
 ```
 
 - Adresse courriel dans un article : `{{</* courriel */>}}`. L'adresse n'est jamais écrite en clair et n'est décodée qu'au clic.
+- Vidéo : `{{</* video src="nom.mp4" poster="apercu.webp" legende="…" */>}}`, fichiers dans le dossier de l'article (`poster` et `legende` facultatifs). Rien n'est téléchargé avant le clic, pas de lecture automatique.
 - Un dossier nommé comme une [slash page](https://slashpages.net/) (`uses`, `now`, `wish`…) est aussi servi à `/<nom>/`.
 - Renommer un dossier remet sa date de révision à zéro (elle vient de git).
 
