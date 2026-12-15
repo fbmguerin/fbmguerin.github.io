@@ -149,6 +149,7 @@ Un seul fichier CSS. Toutes les couleurs sont définies **une seule fois** avec 
 - Titres : `h2` 21 px/1,3 graisse 500 (marge haute 48 px), `h3` 18 px graisse 500. Pas de `h1` dans le corps.
 - Paragraphes limités à 66 caractères de large (`max-width: 66ch`), marge basse de 16 px.
 - Images : `max-width: 100%`, `height: auto`, rendues en `<figure>` avec `<figcaption>` quand une légende est fournie. Les images d'un article sont dans son dossier et s'écrivent `![texte alternatif](nom.png)`.
+- Vidéos : rangées dans le dossier de l'article et insérées par `{{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}` (`poster` et `legende` facultatifs). Rendu : `<figure>` avec `<video controls playsinline preload="none">`, largeur 100 %, hauteur 80vh au plus. Rien n'est téléchargé avant le clic, jamais de lecture automatique, aucun script.
 - Blocs de code : fond `--sunk`, padding 16 px 20 px, `overflow-x: auto`, 14 px/1,8. Coloration avec les classes Chroma de Hugo (jamais de styles en ligne), deux palettes (clair/sombre) pilotées par le même mécanisme que §9, contraste AA dans les deux.
 - Tableaux : défilement horizontal dans leur propre cadre, jamais de débordement de la page.
 - **Aucun élément du corps ne doit pouvoir élargir la page** : `overflow-wrap: break-word` sur le conteneur, `min-width: 0` sur les éléments flex ou grille.
@@ -194,6 +195,7 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 ## 12. Sveltia CMS
 
 - `static/admin/index.html` charge Sveltia CMS depuis un CDN **en version figée** (numéro de version explicite, jamais `latest`). Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
+- La même page déclare un composant d'éditeur « Vidéo » (`CMS.registerEditorComponent`) : un bouton de la barre d'outils qui demande le fichier vidéo, une image d'aperçu et une légende, range les fichiers dans le dossier de l'article et écrit la ligne `{{< video … >}}` du §7.
 - `static/admin/config.yml` : fournis la configuration validée dans `proto/hugo` ; elle prime sur l'exemple ci-dessous. Si la configuration du prototype ne couvre pas un point, vérifie la documentation actuelle de Sveltia.
   ```yaml
   backend: { name: github, repo: fbmguerin/fbmguerin.github.io, branch: main }
