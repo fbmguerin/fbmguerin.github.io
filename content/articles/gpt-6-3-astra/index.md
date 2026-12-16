@@ -8,13 +8,13 @@ draft: false
 epingle: false
 ---
 
-Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur [𝕏](https://x.com/) (ex-[Twitter](https://twitter.com/), est-il encore nécessaire de le préciser quatre ans après le rachat par Musk ?) et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
+Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur [𝕏](https://x.com/) (ex-[Twitter](https://twitter.com/), est-il encore nécessaire de le préciser quatre ans après le rachat par Musk ?) et laissé Claude Opus 5.5 (une IA) rédiger l'essentiel de cet article.
 
-J'ai suivi la sortie de près. Pendant quatre jours, j'ai mis de côté tous les tweets qui montraient une vidéo faite par Astra ou avec lui. Ça fait la trentaine de démos qui suivent : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même un [PCB](https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9) (les cartes électroniques vertes, vous voyez ?).
+Je ne voulais pas en faire une simple compil. J'ai donc chargé Claude de classer les vidéos selon ce qu'Astra a produit, et quand c'était annoncé, il a relevé les temps et les coûts.
 
-Je ne voulais pas en faire une simple compil. J'ai donc chargé Claude de classer les vidéos selon ce qu'Astra a produit, et quand c'était annoncé, j'ai relevé les temps et les coûts.
+Ça fait la trentaine de démos qui suivent : des jeux, de la 3D, des démos de quelques kilo-octets, des clips, et même un [PCB](https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9) (les cartes électroniques vertes, vous voyez ?).
 
-Une précaution avant de commencer : presque tout ce qui suit vient de ce que disent les auteurs eux-mêmes. Je n'ai rien pu vérifier, sauf ce qui a été publié en open source. Claude a signalé les zones d'ombre.
+Presque tout ce qui suit vient de ce que disent les auteurs eux-mêmes. Je n'ai rien pu vérifier, sauf ce qui a été publié en open source.
 
 ## L'annonce : une vidéo faite par Astra lui-même
 
