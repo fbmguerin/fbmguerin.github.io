@@ -47,8 +47,8 @@ Ordre de travail :
 ├─ layouts/               (_default/baseof.html, home, articles/single, 404, partials, index.atom.xml…)
 ├─ assets/css/site.css    (un seul fichier, voir §5)
 ├─ assets/js/             (theme.js, filter.js)
+├─ assets/admin/          (l'éditeur : index.html, editeur.css, editeur.js)
 ├─ static/
-│  ├─ admin/              (l'éditeur : index.html, editeur.css, editeur.js)
 │  ├─ icons/github.svg    (fourni par l'auteur, voir §4)
 │  └─ favicon.svg         (carré couleur d'accent, provisoire)
 ├─ docs/                  (verification.md, SPEC.md)
@@ -202,12 +202,12 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 
 ## 12. Éditeur (`/admin/`)
 
-- Trois fichiers statiques dans `static/admin/`, sans étape de construction ni serveur. La page parle directement à l'API de GitHub. Dépôt et branche : `data-depot` et `data-branche` dans `index.html`.
+- Trois fichiers dans `assets/admin/`, publiés par Hugo avec le site, sans autre outil ni serveur. L'adresse des styles et du script change avec leur contenu : après une mise en ligne, le navigateur ne mélange pas deux versions. La page parle directement à l'API de GitHub. Dépôt et branche : `data-depot` et `data-branche` dans `index.html`.
 - **Même apparence que le site** : la feuille du site (servie en `/css/apercu.css`) plus `editeur.css`, qui respecte les interdits du §5. Une forme par rôle, sans exception : tag = pavé plein à texte de couleur ; mise en forme = icône collée au texte ; réglage = case à cocher ; action = bouton à filet ; Enregistrer = seul pavé d'accent.
 - **Barre du bas** : enregistrer, annuler, voir, et le résultat (réussite ou échec) au même endroit. Dans un article, elle est toujours là.
 - **Au téléphone** : un volet à la fois (texte, aperçu, tags et options), mise en forme collée en haut, cibles de 44 px, curseur jamais caché par une barre quand le clavier est ouvert.
 - **Le moins de code maison possible** : ce qui n'est pas propre au site passe par des bibliothèques entretenues, en version figée avec empreinte (`integrity`), chargées depuis unpkg. Aujourd'hui : marked, DOMPurify, js-yaml, jsdiff, idb-keyval, markdown-toolbar-element. Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
-- Fonctions : liste filtrable ; tags sur plusieurs articles à la fois, renommés ou retirés partout, et rangés dans l'ordre voulu ; création, édition Markdown avec aperçu et suppression d'articles et de pages à part ; images (WebP, 2048 px au plus), vidéos et code depuis une forge (§7) ; brouillon, épinglage, langue ; différences avant enregistrement.
+- Fonctions : liste filtrable ; tags sur plusieurs articles à la fois, renommés ou retirés partout, et rangés dans l'ordre voulu ; création, édition Markdown avec aperçu et suppression d'articles et de pages à part ; images (WebP, 2048 px au plus), vidéos et code depuis une forge (§7) ; liste des fichiers du dossier que le texte ne cite plus ; brouillon, épinglage, langue ; différences avant enregistrement.
 - **Ne jamais perdre ni écraser** : le travail non enregistré est gardé dans le navigateur ; tout ce qui en efface propose « Rétablir » ; un article modifié ailleurs entre-temps bloque l'enregistrement jusqu'au choix de l'auteur ; un lot = un commit ; l'en-tête n'est réécrit que pour les clés modifiées.
 - L'éditeur refuse d'enregistrer un raccourci `{{< … >}}` inconnu, mal fermé ou sans lien reconnu, qui empêcherait Hugo de construire le site.
 - L'aperçu imite les gabarits (§7) : un changement de `layouts/_markup/` ou `layouts/_shortcodes/` se reporte dans `editeur.js`, comme les règles d'ordre et de couleur des tags (`layouts/_partials/tags-*.html`).

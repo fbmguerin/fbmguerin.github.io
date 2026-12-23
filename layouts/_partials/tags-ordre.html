@@ -1,7 +1,7 @@
 {{- /* Tous les tags du site et leur nombre d'articles, dans l'ordre d'affichage : d'abord l'ordre
        choisi dans l'éditeur (data/ordre_tags.yaml, facultatif), puis les autres par nombre
        d'articles décroissant et par ordre alphabétique (collation française).
-       Appelé via partialCached. Même règle dans static/admin/editeur.js (tagsComptes). */ -}}
+       Appelé via partialCached. Même règle dans assets/admin/editeur.js (tagsComptes). */ -}}
 {{- $compte := dict -}}
 {{- range where site.RegularPages "Section" "in" (slice "articles" "pages") -}}
   {{- range partial "tags.html" . }}{{ $compte = merge $compte (dict . (add 1 (index $compte . | default 0))) }}{{ end -}}

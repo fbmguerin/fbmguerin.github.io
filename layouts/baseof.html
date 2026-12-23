@@ -9,8 +9,8 @@
 {{- with .Description | default (and .IsPage (partial "resume.html" .)) }}
 <meta name="description" content="{{ . }}">
 {{- end }}
-{{- /* Même feuille à une adresse fixe : reprise par l'éditeur (/admin/) */ -}}
-{{- (resources.Get "css/site.css" | resources.Copy "css/apercu.css").Publish }}
+{{- /* L'éditeur (/admin/), page à part publiée avec l'accueil */ -}}
+{{- if .IsHome }}{{ (resources.Get "admin/index.html" | resources.ExecuteAsTemplate "admin/index.html" .).Publish }}{{ end }}
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- with site.Home.OutputFormats.Get "atom" }}

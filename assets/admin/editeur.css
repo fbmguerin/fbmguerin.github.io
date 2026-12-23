@@ -10,7 +10,6 @@ button, label, summary, markdown-toolbar > * { touch-action: manipulation; }
 .ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gouttiere); }
 .outils { margin-bottom: var(--gouttiere); }
 .pousse { margin-left: auto; }
-.discret { color: var(--tx2); font-size: 14px; }
 .ok strong { color: var(--code-chaine); }
 .echec strong, p.echec { color: var(--code-suppr); }
 

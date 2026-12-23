@@ -414,7 +414,8 @@ const preparer = async (file) => {
   if (blob.size > POIDS_MAX) throw new Error(`« ${file.name} » dépasse ${POIDS_MAX / 1e6} Mo : ajoute-le par git.`);
   return { blob, ext };
 };
-const ligneMedia = (nom) => /\.(mp4|webm)$/i.test(nom) ? [`{{< video src="${nom}" legende="`, `" >}}`] : ["![", `](${/[\s()<>]/.test(nom) ? `<${nom}>` : nom})`];
+const VIDEO = /\.(mp4|webm)$/i;
+const ligneMedia = (nom, affiche) => VIDEO.test(nom) ? [`{{< video src="${nom}"${affiche ? ` poster="${affiche}"` : ""} legende="`, `" >}}`] : ["![", `](${/[\s()<>]/.test(nom) ? `<${nom}>` : nom})`];
 
 /* ---------- Article ---------- */
 const vueArticle = (f) => {
@@ -481,19 +482,22 @@ const vueArticle = (f) => {
     barres(); dessiner();
     if (refus.length) dire("echec", "Fichier refusé.", ` ${refus.join(" ")}`);
   };
+  // Fichiers du dossier que le texte ne cite plus, à réinsérer ou à supprimer. Une vidéo emporte son image d'aperçu (même nom, en .webp)
   const zoneMedias = el("div");
-  let etatMedias = "";
+  let etatMedias = null;
   const dessinerMedias = () => {
     const clair = f.corps.replace(/(?:%[0-9a-f]{2})+/gi, (c) => { try { return decodeURIComponent(c); } catch { return c; } });   // noms écrits « Capture%20d%27… »
-    const liste = medias(ici).map((x) => { const nom = x.path.slice(ici.length + 1); return { x, nom, utile: f.corps.includes(nom) || clair.includes(nom) }; });
-    const etat = JSON.stringify(liste.map((o) => [o.nom, o.utile]));
+    const cite = (nom) => [f.corps, clair].some((t) => t.split(nom).slice(0, -1).some((avant) => !/[\p{L}\d._-]$/u.test(avant)));   // « 1.webp » n'est pas « 11.webp »
+    const hors = new Map(medias(ici).map((x) => [x.path.slice(ici.length + 1), x]).filter(([nom]) => !cite(nom)));
+    const affiche = (nom) => VIDEO.test(nom) && hors.has(nom.replace(VIDEO, ".webp")) ? nom.replace(VIDEO, ".webp") : null;
+    const affiches = new Set([...hors.keys()].map(affiche)), liste = [...hors.keys()].filter((nom) => !affiches.has(nom));
+    const etat = JSON.stringify([...hors.keys()]);
     if (etat === etatMedias) return;
     etatMedias = etat;
-    const ouvert = zoneMedias.querySelector("details")?.open;
     zoneMedias.parentNode.hidden = !liste.length;
-    zoneMedias.replaceChildren(...(liste.length ? [el("details", { open: !!ouvert }, el("summary", {}, pluriel(liste.length, "fichier"), liste.some((o) => !o.utile) && `, dont ${liste.filter((o) => !o.utile).length} hors du texte`),
-      el("ul", {}, liste.map(({ x, nom, utile }) => el("li", { className: "ligne" }, el("span", {}, nom), !utile && el("span", { className: "discret" }, "hors du texte"),
-        bouton("Insérer", () => inserer(...ligneMedia(nom))), bouton("Supprimer", () => { const avant = [[x.path, x.cur]]; x.cur = null; change(); dessiner(); annonce(`${nom} est retiré du dossier.`, avant); }))))) ] : []));
+    zoneMedias.replaceChildren(el("details", { open: !!zoneMedias.querySelector("[open]") }, el("summary", {}, `${pluriel(liste.length, "fichier")} hors du texte`),
+      el("ul", {}, liste.map((nom) => el("li", { className: "ligne" }, el("span", {}, nom), bouton("Insérer", () => inserer(...ligneMedia(nom, affiche(nom)))),
+        bouton("Supprimer", () => { const retires = [nom, affiche(nom)].filter(Boolean).map((n) => hors.get(n)), avant = retires.map((x) => [x.path, x.cur]); for (const x of retires) x.cur = null; change(); dessiner(); annonce(`${nom} est retiré du dossier.`, avant); }))))));
   };
 
   const outil = (balise, nom, image, props = {}) => el(balise, { className: "icone", title: nom, "aria-label": nom, ...props }, icone(image));
