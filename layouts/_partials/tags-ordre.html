@@ -1,0 +1,15 @@
+{{- /* Tous les tags du site et leur nombre d'articles, dans l'ordre d'affichage : d'abord l'ordre
+       choisi dans l'éditeur (data/ordre_tags.yaml, facultatif), puis les autres par nombre
+       d'articles décroissant et par ordre alphabétique (collation française).
+       Appelé via partialCached. Même règle dans static/admin/editeur.js (tagsComptes). */ -}}
+{{- $compte := dict -}}
+{{- range where site.RegularPages "Section" "in" (slice "articles" "pages") -}}
+  {{- range partial "tags.html" . }}{{ $compte = merge $compte (dict . (add 1 (index $compte . | default 0))) }}{{ end -}}
+{{- end -}}
+{{- $choisis := partial "tags.html" (dict "Params" (dict "tags" hugo.Data.ordre_tags)) -}}
+{{- $tags := slice -}}
+{{- range $t := $choisis }}{{ with index $compte $t }}{{ $tags = $tags | append (dict "tag" $t "n" .) }}{{ end }}{{ end -}}
+{{- $autres := slice -}}
+{{- range $t, $n := $compte }}{{ if not (in $choisis $t) }}{{ $autres = $autres | append (dict "tag" $t "n" $n) }}{{ end }}{{ end -}}
+{{- with $autres }}{{ $tags = $tags | append (sort (sort . "tag") "n" "desc") }}{{ end -}}
+{{- return $tags -}}

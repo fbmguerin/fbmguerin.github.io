@@ -4,7 +4,7 @@ Site perso de François Guerin : un journal d'articles qui sert aussi de CV. Ce 
 
 ## 0. Avant de commencer
 
-1. Lis `docs/verification.md` (sur `main`) et la branche `proto/hugo` : le rapport a déjà validé sur de vrais essais l'arborescence Hugo, l'adresse des articles, le gabarit Atom, le correctif de fuseau horaire, l'épinglage et la configuration Sveltia. **Réutilise ce qui a été validé**, ne le réécris pas de mémoire.
+1. Lis `docs/verification.md` (sur `main`) et la branche `proto/hugo` : le rapport a déjà validé sur de vrais essais l'arborescence Hugo, l'adresse des articles, le gabarit Atom, le correctif de fuseau horaire, l'épinglage et la configuration de Sveltia, l'éditeur d'alors. **Réutilise ce qui a été validé**, ne le réécris pas de mémoire.
 2. Ne touche pas au workflow de déploiement existant sauf nécessité (voir §11).
 3. Travaille par petites étapes, un commit par étape, en français.
 
@@ -14,7 +14,7 @@ Ordre de travail :
 3. Thème clair/sombre (§9)
 4. Filtre par tags (§6)
 5. Flux Atom (§10)
-6. Sveltia (§12)
+6. Éditeur (§12)
 7. Articles de test (§13)
 8. Vérifications (§14)
 
@@ -27,8 +27,8 @@ Ordre de travail :
 | Contenu | **Tout est un article en dossier** : `content/articles/<nom>/index.md` + ses ressources à côté, même sans image. Exception : les pages à part (`uses`, `now`…), dans `content/pages/<nom>/index.md`, sur le même modèle |
 | Adresse | `/articles/<nom>/` ; `/<nom>/` pour une page à part |
 | Tri | Par date de publication décroissante. Un article révisé ne change pas de place sur le site, mais remonte dans le flux Atom |
-| Tags | Liste libre par article, que l'auteur gère. Pas de page par tag |
-| CMS | Sveltia CMS sur `/admin/`, connexion par jeton d'accès personnel, validations directes sur `main` |
+| Tags | Liste libre par article, que l'auteur gère, sans sous-tags. Leur ordre d'affichage est choisi par l'auteur (§4). Pas de page par tag |
+| Éditeur | Éditeur maison sur `/admin/` (il remplace Sveltia CMS depuis décembre 2026), connexion par jeton d'accès personnel, validations directes sur `main` |
 | Navigateurs | Évergreen récents (Baseline 2024). Pas de repli pour les anciens |
 | Nom affiché | « François Guerin » exactement, sans titre ni deuxième prénom |
 | Hors périmètre | Recherche, commentaires, sommaire automatique, traduction, page par tag, feuille d'impression, statistiques, toute fonctionnalité non listée |
@@ -43,12 +43,12 @@ Ordre de travail :
 │  │  └─ <nom>/index.md   (+ images et autres ressources dans le même dossier)
 │  └─ pages/
 │     └─ <nom>/index.md   (pages à part, servies à /<nom>/)
-├─ data/tags/             (un fichier par tag, pour Sveltia)
+├─ data/ordre_tags.yaml   (facultatif : ordre d'affichage des tags, écrit par l'éditeur)
 ├─ layouts/               (_default/baseof.html, home, articles/single, 404, partials, index.atom.xml…)
 ├─ assets/css/site.css    (un seul fichier, voir §5)
 ├─ assets/js/             (theme.js, filter.js)
 ├─ static/
-│  ├─ admin/              (index.html et config.yml de Sveltia)
+│  ├─ admin/              (l'éditeur : index.html, editeur.css, editeur.js)
 │  ├─ icons/github.svg    (fourni par l'auteur, voir §4)
 │  └─ favicon.svg         (carré couleur d'accent, provisoire)
 ├─ docs/                  (verification.md, SPEC.md)
@@ -94,19 +94,19 @@ En-tête YAML. Clés sans accents (Hugo met les clés en minuscules).
 
 ### Accueil (`/`)
 De haut en bas, dans un conteneur de 1040 px maximum, marges latérales de 24 px :
-1. **Rangée de tags** : un bouton « tout » puis un bouton par tag, triés par nombre d'articles décroissant, puis ordre alphabétique français. Le nombre d'articles reste affiché en petit dans chaque bouton, « tout » compris (nombre total d'articles). Les boutons passent sur plusieurs lignes, y compris sur mobile (jamais de défilement horizontal).
+1. **Rangée de tags** : un bouton « tout » puis un bouton par tag, dans l'**ordre des tags** : celui de `data/ordre_tags.yaml` (une simple liste, choisie dans l'éditeur), puis les tags qui n'y sont pas, par nombre d'articles décroissant et ordre alphabétique français. Sans ce fichier, tout suit cette seconde règle. L'ordre ne change jamais la couleur d'un tag. Le nombre d'articles reste affiché en petit dans chaque bouton, « tout » compris (nombre total d'articles). Les boutons passent sur plusieurs lignes, y compris sur mobile (jamais de défilement horizontal).
 2. **Grille de cartes** : `repeat(auto-fill, minmax(280px, 1fr))`, `gap: 12px` (`--gouttiere`, le même écart sépare les boutons de tags entre eux et de la grille). Les **cartes épinglées** (zéro à deux) en sont les premières cartes, dans la même grille. Ce sont des cartes ordinaires, **sans aucun marquage particulier** : pas de punaise, pas de bandeau, pas de libellé, pas de couleur propre. Elles **restent visibles quel que soit le tag filtré**.
 
 Pas de présentation de l'auteur, pas de titre « Journal », pas de slogan.
 
 ### Carte
-Un seul lien englobant (`<a>`), de haut en bas : titre (18 px/1,35, graisse 500), résumé (15 px/1,55, `--tx2`), puis en bas de carte : la date `AAAA-MM`, suivie des tags sous forme de pastilles (pas des liens). Les pastilles passent à la ligne si besoin. Pas de nombre de révisions, pas de « révisé le », pas d'icône, pas de flèche.
+Un seul lien englobant (`<a>`), de haut en bas : titre (18 px/1,35, graisse 500), résumé (15 px/1,55, `--tx2`), puis en bas de carte : la date `AAAA-MM`, suivie des tags sous forme de pastilles (pas des liens), dans l'ordre des tags s'il est choisi, sinon dans celui de l'article. Les pastilles passent à la ligne si besoin. Pas de nombre de révisions, pas de « révisé le », pas d'icône, pas de flèche.
 - Fond `--card`, **aucun filet autour**, padding 20 px, hauteur minimale 180 px. Au survol et au focus clavier : fond `--hover` et titre en `--ac`.
 - Pastille : `padding: 2px 8px`, 13 px, fond `--chip`, couleur `--tx2` (au survol de la carte, fond `--card`).
 
 ### Page d'article (`/articles/<nom>/`)
 - Colonne de lecture de 720 px maximum, sous la barre. Lien « Retour à l'accueil » (14 px, `--tx3`), puis le titre (40 px, 32 px en mobile, graisse 500, interligne 1,1).
-- Ligne d'informations sous le titre : `AAAA-MM`, puis « Révisé le JJ/MM/AAAA » **uniquement si** la dernière révision tombe un autre jour que la publication, puis les tags (liens vers `/#<tag>`).
+- Ligne d'informations sous le titre : `AAAA-MM`, puis « Révisé le JJ/MM/AAAA » **uniquement si** la dernière révision tombe un autre jour que la publication, puis les tags (liens vers `/#<tag>`, même ordre que sur la carte).
 - Corps : voir §7.
 - En bas : section « Même tag » (cinq articles au plus, hors l'article courant, du plus récent au plus ancien, rien si aucun), puis pied de page.
 - Pied de page, sur toutes les pages : sans filet. Seul contenu : le **calendrier des contributions GitHub** (grille plate, carrés sans arrondi, couleurs `--c0` à `--c4`, cases vides ou à venir en simple contour), sous une rangée de boutons au style des tags : « 12 mois » (par défaut : 53 dernières semaines, semaine en cours à droite), puis chaque année civile ayant au moins une contribution (l'année en cours toujours). 53 colonnes sur toute la largeur ; cases d'au moins 10 px, semaines anciennes coupées à gauche sur écran étroit. Sans JavaScript : pas de boutons, « 12 mois » seul. N'apparaît que si le build a pu récupérer les données (secret `METRICS_TOKEN`, voir README).
@@ -200,40 +200,20 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 - Réglage GitHub déjà fait par l'auteur : *Settings → Pages → Source : GitHub Actions*.
 - Note pour le README : GitHub désactive les workflows planifiés d'un dépôt public sans aucune activité pendant 60 jours.
 
-## 12. Sveltia CMS
+## 12. Éditeur (`/admin/`)
 
-- `static/admin/index.html` charge Sveltia CMS depuis un CDN **en version figée** (numéro de version explicite, jamais `latest`). Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
-- La même page déclare un composant d'éditeur « Vidéo » (`CMS.registerEditorComponent`) : un bouton de la barre d'outils qui demande le fichier vidéo, une image d'aperçu et une légende, range les fichiers dans le dossier de l'article et écrit la ligne `{{< video … >}}` du §7.
-- Un second composant, « Code depuis une forge », écrit la ligne `{{< code … >}}` du §7. L'aperçu de l'éditeur utilise la feuille de style du site.
-- Tags : `tags` reste une simple liste dans l'article ; Sveltia la propose en menu à partir de `data/tags/`. Pas d'interrupteur par tag.
-- `static/admin/config.yml` : fournis la configuration validée dans `proto/hugo` ; elle prime sur l'exemple ci-dessous. Si la configuration du prototype ne couvre pas un point, vérifie la documentation actuelle de Sveltia.
-  ```yaml
-  backend: { name: github, repo: fbmguerin/fbmguerin.github.io, branch: main }
-  media_folder: ""        # image rangée dans le dossier de l'article (à confirmer)
-  public_folder: ""
-  collections:
-    - name: articles
-      label: Articles
-      folder: content/articles
-      create: true
-      path: "{{slug}}/index"
-      extension: md
-      format: yaml-frontmatter
-      slug: "{{slug}}"
-      fields:
-        - { name: title, label: Titre, widget: string }
-        - { name: date, label: Date de publication, widget: datetime, date_format: "YYYY-MM-DD", time_format: false }
-        - { name: tags, label: Tags, widget: list, required: false }
-        - { name: resume, label: Résumé (facultatif), widget: text, required: false }
-        - { name: draft, label: Brouillon, widget: boolean, default: false, required: false }
-        - { name: epingle, label: Épinglé, widget: boolean, default: false, required: false }
-        - { name: epingle_jusqu_au, label: Épinglé jusqu'au, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
-        - { name: lang, label: Langue, widget: select, options: [fr, en], default: fr, required: false }
-        - { name: body, label: Texte, widget: markdown }
-  ```
-- Authentification : bouton « Sign in with Token », jeton fin limité au seul dépôt, permission *Contents : Read and write*. À expliquer dans le README (section « Publier un article »).
-- Interdit : tout service d'authentification tiers, tout serveur.
-- Vérifie dans un navigateur réel (pas seulement à la lecture du code) : création d'un article avec image téléversée dans son dossier, édition, passage en brouillon, épinglage.
+- Trois fichiers statiques dans `static/admin/`, sans étape de construction ni serveur. La page parle directement à l'API de GitHub. Dépôt et branche : `data-depot` et `data-branche` dans `index.html`.
+- **Même apparence que le site** : la feuille du site (servie en `/css/apercu.css`) plus `editeur.css`, qui respecte les interdits du §5. Une forme par rôle, sans exception : tag = pavé plein à texte de couleur ; mise en forme = icône collée au texte ; réglage = case à cocher ; action = bouton à filet ; Enregistrer = seul pavé d'accent.
+- **Barre du bas** : enregistrer, annuler, voir, et le résultat (réussite ou échec) au même endroit. Dans un article, elle est toujours là.
+- **Au téléphone** : un volet à la fois (texte, aperçu, tags et options), mise en forme collée en haut, cibles de 44 px, curseur jamais caché par une barre quand le clavier est ouvert.
+- **Le moins de code maison possible** : ce qui n'est pas propre au site passe par des bibliothèques entretenues, en version figée avec empreinte (`integrity`), chargées depuis unpkg. Aujourd'hui : marked, DOMPurify, js-yaml, jsdiff, idb-keyval, markdown-toolbar-element. Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
+- Fonctions : liste filtrable ; tags sur plusieurs articles à la fois, renommés ou retirés partout, et rangés dans l'ordre voulu ; création, édition Markdown avec aperçu et suppression d'articles et de pages à part ; images (WebP, 2048 px au plus), vidéos et code depuis une forge (§7) ; brouillon, épinglage, langue ; différences avant enregistrement.
+- **Ne jamais perdre ni écraser** : le travail non enregistré est gardé dans le navigateur ; tout ce qui en efface propose « Rétablir » ; un article modifié ailleurs entre-temps bloque l'enregistrement jusqu'au choix de l'auteur ; un lot = un commit ; l'en-tête n'est réécrit que pour les clés modifiées.
+- L'éditeur refuse d'enregistrer un raccourci `{{< … >}}` inconnu, mal fermé ou sans lien reconnu, qui empêcherait Hugo de construire le site.
+- L'aperçu imite les gabarits (§7) : un changement de `layouts/_markup/` ou `layouts/_shortcodes/` se reporte dans `editeur.js`, comme les règles d'ordre et de couleur des tags (`layouts/_partials/tags-*.html`).
+- Authentification : jeton fin limité au seul dépôt, permission *Contents : Read and write*, gardé le temps de l'onglet, ou dans le navigateur si l'auteur le demande. À expliquer dans le README.
+- Une politique de sécurité (CSP) limite la page à GitHub et unpkg. Interdit : tout service d'authentification tiers, tout serveur.
+- Vérifie dans un navigateur réel, sur ordinateur et au téléphone (pas seulement à la lecture du code) : création d'un article avec image téléversée dans son dossier, édition, passage en brouillon, épinglage.
 
 ## 13. Articles de test
 
@@ -280,7 +260,7 @@ Corps : stage de Terminale à la préfecture de la Moselle, à Metz (septembre-o
 - Épinglé : avec `epingle_jusqu_au` dans le passé, la carte rejoint le fil ordinaire après reconstruction.
 - Flux Atom valide (testé avec un validateur) ; un article modifié change sa date `<updated>`.
 - Dernière révision : un article modifié affiche « Révisé le … » sur sa page, jamais sur sa carte.
-- Sveltia : article créé, modifié et passé en brouillon depuis `/admin/`.
+- Éditeur : article créé, modifié et passé en brouillon depuis `/admin/`.
 
 ## 15. Règles de conduite
 

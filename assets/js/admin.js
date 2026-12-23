@@ -1,4 +1,4 @@
-// Accès discret à l'administration (Sveltia, /admin/) : cinq clics rapides (moins
+// Accès discret à l'administration (éditeur, /admin/) : cinq clics rapides (moins
 // de 2 s) dans les 20 derniers pixels de la page, c'est-à-dire le pied de page vide,
 // où rien n'est cliquable. Rien de visible ; l'administration reste protégée par
 // le jeton GitHub, ceci n'est qu'un raccourci.

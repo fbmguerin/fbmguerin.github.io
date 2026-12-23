@@ -13,7 +13,7 @@
 {{- if or $page (gt $revise $publie) }}
 <span>{{ if $page }}Mis à jour le{{ else }}Révisé le{{ end }} <time datetime="{{ $revise }}">{{ (time.AsTime $revise).Format "02/01/2006" }}</time></span>
 {{- end }}
-{{- range partial "tags.html" . }}
+{{- range partial "tags-page.html" . }}
 <a class="tag" href="{{ site.Home.RelPermalink }}#{{ . }}"><span class="pastille {{ partial "tag-couleur.html" . }}">{{ . }}</span></a>
 {{- end }}
 </p>
