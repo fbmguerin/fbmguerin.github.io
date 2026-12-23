@@ -12,8 +12,10 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var c=localStorage.getItem("color-scheme");if(c==="light"||c==="dark")document.querySelector('meta[name="color-scheme"]').content=c}catch(e){}</script>
 <title>Éditeur · François Guerin</title>
-<link rel="stylesheet" href="../css/apercu.css">
-<link rel="stylesheet" href="editeur.css">
+{{- /* L'adresse change avec le contenu : le navigateur ne mélange jamais deux versions en cache */ -}}
+{{- range slice (resources.Get "css/site.css" | resources.Copy "css/apercu.css") (resources.Get "admin/editeur.css") }}
+<link rel="stylesheet" href="{{ .RelPermalink }}?{{ md5 .Content }}">
+{{- end }}
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script defer crossorigin src="https://unpkg.com/marked@18.4.1/lib/marked.umd.js" integrity="sha384-SJ+I3dJg+sJEce9OVHQmvC9rdBsK1s2PWpTgyRszuNqNkiAqsN0HivO/4vjD7EE9"></script>
 <script defer crossorigin src="https://unpkg.com/js-yaml@5.6.0/dist/browser/js-yaml.umd.min.js" integrity="sha384-MZu3xtXElsN9CU2M0iQZxmkv57xm5fNCZULEnZVe+zKkPW8kh/ODQVMJsgOcUv+c"></script>
@@ -21,7 +23,9 @@
 <script defer crossorigin src="https://unpkg.com/diff@9.0.0/dist/diff.min.js" integrity="sha384-TvJwlBkfFFd9hmaVfyJyF6lIPjAUL6x01MvObCeUao5yP6QZ6owU6fqw+JQoyRD1"></script>
 <script defer crossorigin src="https://unpkg.com/idb-keyval@6.3.0/dist/umd.js" integrity="sha384-heZBNbZ5qOuEy6kN0six3ZVIzCVxqm0GmdO13Biy02ZPr/Ec/pXgGK5IBi2+z+XP"></script>
 <script type="module" crossorigin src="https://unpkg.com/@github/markdown-toolbar-element@2.2.3/dist/index.js" integrity="sha384-B/dO3OeAwy/aOfHELhBEfgCy8hgQYMHO5LTBqU1pwH7y3SPrF3y65SWUj7fXspD9"></script>
-<script defer src="editeur.js"></script>
+{{- with resources.Get "admin/editeur.js" }}
+<script defer src="{{ .RelPermalink }}?{{ md5 .Content }}"></script>
+{{- end }}
 </head>
 <body>
 <header class="barre"><div class="conteneur">

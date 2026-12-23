@@ -7,7 +7,7 @@ Le site de [François Guerin](https://fbmguerin.github.io/) : un journal d'artic
 1. **Forkez** ce dépôt en le nommant `<votre-compte>.github.io`, pour être servi à `https://<votre-compte>.github.io/`.
 2. **Activez GitHub Pages** : *Settings → Pages → Source : GitHub Actions*. Chaque push sur `main` publie le site, et une reconstruction a lieu chaque nuit.
 3. **Adaptez `hugo.toml`** : `baseURL`, `title`, et dans `[params]` : `github`, `avatar`, `favoris`, `courriel_nom`, `courriel_domaine`.
-4. **Adaptez `static/admin/index.html`** : `data-depot` = `<votre-compte>/<votre-compte>.github.io`, et le nom et l'avatar de la barre.
+4. **Adaptez `assets/admin/index.html`** : `data-depot` = `<votre-compte>/<votre-compte>.github.io`, et le nom et l'avatar de la barre.
 5. **Remplacez le contenu** : videz `content/articles/`, mettez votre nom dans `LICENSE` et `LICENSE-CONTENT.md`, supprimez `docs/` si vous voulez.
 
 Pour construire en local : `hugo server` (Hugo 0.169.0, la version figée dans `.github/workflows/pages.yml`).
@@ -20,10 +20,10 @@ Rien à installer et aucun serveur : la page lit et écrit le dépôt par l'API 
 2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page) et collez le jeton. Il est oublié à la fermeture de l'onglet, sauf si vous cochez *Rester connecté* : il est alors gardé dans le navigateur.
 3. **Tags** : cochez des articles, puis cliquez sur un tag pour l'ajouter ou le retirer. Filtrez par un tag pour le renommer ou le retirer partout. *Ordre des tags* règle leur ordre sur le site ; il est écrit dans `data/ordre_tags.yaml`, et sans ce fichier les tags les plus utilisés passent en premier.
 4. **Créer** : un article naît en brouillon. Son adresse vient du titre et se change jusqu'au premier enregistrement.
-5. **Images et vidéos** : bouton *Image ou vidéo*, glisser-déposer ou coller. Les images sont réduites en WebP, ce qui efface aussi leurs métadonnées. Les vidéos (MP4, WebM, 40 Mo au plus) partent telles quelles, avec leurs métadonnées : une vidéo de téléphone peut contenir le lieu où elle a été filmée. Les fichiers vont dans le dossier de l'article.
+5. **Images et vidéos** : bouton *Image ou vidéo*, glisser-déposer ou coller. Les images sont réduites en WebP, ce qui efface aussi leurs métadonnées. Les vidéos (MP4, WebM, 40 Mo au plus) partent telles quelles, avec leurs métadonnées : une vidéo de téléphone peut contenir le lieu où elle a été filmée. Les fichiers vont dans le dossier de l'article ; ceux que le texte ne cite plus apparaissent sur la ligne *Fichiers*, pour les réinsérer ou les supprimer.
 6. **Enregistrer** : un seul commit sur `main` pour toutes les modifications en attente ; *Voir* les montre d'abord, et le résultat s'affiche à côté du bouton. Avant cela, le travail est gardé dans le navigateur. Si un article a changé ailleurs entre-temps, rien n'est écrit et l'éditeur demande quelle version garder.
 
-Les bibliothèques (Markdown, YAML, différences…) sont chargées depuis unpkg, en version figée et contrôlée par empreinte (`integrity`) dans `static/admin/index.html`. Pour en mettre une à jour : changer la version dans l'adresse, puis l'empreinte :
+Les bibliothèques (Markdown, YAML, différences…) sont chargées depuis unpkg, en version figée et contrôlée par empreinte (`integrity`) dans `assets/admin/index.html`. Pour en mettre une à jour : changer la version dans l'adresse, puis l'empreinte :
 
 ```sh
 curl -s https://unpkg.com/<paquet>@<version>/<fichier> | openssl dgst -sha384 -binary | base64

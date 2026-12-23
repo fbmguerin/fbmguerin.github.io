@@ -3,7 +3,7 @@
 # - Ne déploie que la branche main.
 # - Reconstruction quotidienne : nécessaire pour que les épingles expirent
 #   (epingle_jusqu_au est comparé à la date de construction).
-# - L'éditeur (/admin/) est fait de fichiers statiques : rien à construire.
+# - L'éditeur (/admin/, dans assets/admin/) est publié par Hugo avec le site.
 
 name: Pages
 
