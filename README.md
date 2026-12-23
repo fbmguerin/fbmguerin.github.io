@@ -18,10 +18,10 @@ Rien à installer et aucun serveur : la page lit et écrit le dépôt par l'API 
 
 1. Créez un jeton GitHub : *Settings → Developer settings → Fine-grained tokens*, limité à ce dépôt, permission *Contents : Read and write*.
 2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page) et collez le jeton. Il est oublié à la fermeture de l'onglet, sauf si vous cochez *Rester connecté* : il est alors gardé dans le navigateur.
-3. **Tags** : cochez des articles, puis cliquez sur un tag pour l'ajouter ou le retirer. Filtrez par un tag pour le renommer ou le retirer partout.
+3. **Tags** : cochez des articles, puis cliquez sur un tag pour l'ajouter ou le retirer. Filtrez par un tag pour le renommer ou le retirer partout. *Ordre des tags* règle leur ordre sur le site ; il est écrit dans `data/ordre_tags.yaml`, et sans ce fichier les tags les plus utilisés passent en premier.
 4. **Créer** : un article naît en brouillon. Son adresse vient du titre et se change jusqu'au premier enregistrement.
 5. **Images et vidéos** : bouton *Image ou vidéo*, glisser-déposer ou coller. Les images sont réduites en WebP, ce qui efface aussi leurs métadonnées. Les vidéos (MP4, WebM, 40 Mo au plus) partent telles quelles, avec leurs métadonnées : une vidéo de téléphone peut contenir le lieu où elle a été filmée. Les fichiers vont dans le dossier de l'article.
-6. **Enregistrer** : un seul commit sur `main` pour toutes les modifications en attente ; *Voir* les montre d'abord. Avant cela, le travail est gardé dans le navigateur. Si un article a changé ailleurs entre-temps, rien n'est écrit et l'éditeur demande quelle version garder.
+6. **Enregistrer** : un seul commit sur `main` pour toutes les modifications en attente ; *Voir* les montre d'abord, et le résultat s'affiche à côté du bouton. Avant cela, le travail est gardé dans le navigateur. Si un article a changé ailleurs entre-temps, rien n'est écrit et l'éditeur demande quelle version garder.
 
 Les bibliothèques (Markdown, YAML, différences…) sont chargées depuis unpkg, en version figée et contrôlée par empreinte (`integrity`) dans `static/admin/index.html`. Pour en mettre une à jour : changer la version dans l'adresse, puis l'empreinte :
 

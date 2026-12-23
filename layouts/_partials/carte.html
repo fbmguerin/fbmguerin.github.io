@@ -5,7 +5,7 @@
 <p>{{ partial "resume.html" $p }}</p>
 <span class="bas">
 <time class="pastille" datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006-01" }}</time>
-{{- range partial "tags.html" $p }}
+{{- range partial "tags-page.html" $p }}
 <span class="pastille {{ partial "tag-couleur.html" . }}">{{ . }}</span>
 {{- end }}
 </span>

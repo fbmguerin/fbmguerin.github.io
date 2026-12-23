@@ -1,0 +1,9 @@
+{{- /* Tags d'une page, rangés dans l'ordre choisi (tags-ordre.html) ; sans data/ordre_tags.yaml,
+       dans l'ordre où la page les écrit. */ -}}
+{{- $tags := partial "tags.html" . -}}
+{{- if hugo.Data.ordre_tags -}}
+  {{- $ranges := slice -}}
+  {{- range partialCached "tags-ordre.html" . "site" }}{{ if in $tags .tag }}{{ $ranges = $ranges | append .tag }}{{ end }}{{ end -}}
+  {{- $tags = $ranges -}}
+{{- end -}}
+{{- return $tags -}}
