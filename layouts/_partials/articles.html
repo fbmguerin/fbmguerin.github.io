@@ -4,7 +4,7 @@
        retombent dans le fil. Un épinglé n'est jamais aussi dans le fil. */ -}}
 {{- $epingles := slice -}}
 {{- $fil := slice -}}
-{{- range (where site.RegularPages "Section" "articles").ByDate.Reverse -}}
+{{- range (where site.RegularPages "Section" "in" (slice "articles" "pages")).ByDate.Reverse -}}
   {{- $actif := false -}}
   {{- if .Params.epingle -}}
     {{- with .Params.epingle_jusqu_au -}}

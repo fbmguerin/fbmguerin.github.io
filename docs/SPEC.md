@@ -24,8 +24,8 @@ Ordre de travail :
 |---|---|
 | Générateur | **Hugo 0.169.0**, version figée dans le workflow |
 | Langue | Français. Champ `lang` facultatif par article (défaut `fr`), rien d'autre pour l'instant. Si un jour il y a des articles en anglais, ce sera un article par langue, sans refonte |
-| Contenu | **Tout est un article en dossier** : `content/articles/<nom>/index.md` + ses ressources à côté, même sans image |
-| Adresse | `/articles/<nom>/` |
+| Contenu | **Tout est un article en dossier** : `content/articles/<nom>/index.md` + ses ressources à côté, même sans image. Exception : les pages à part (`uses`, `now`…), dans `content/pages/<nom>/index.md`, sur le même modèle |
+| Adresse | `/articles/<nom>/` ; `/<nom>/` pour une page à part |
 | Tri | Par date de publication décroissante. Un article révisé ne change pas de place sur le site, mais remonte dans le flux Atom |
 | Tags | Liste libre par article, que l'auteur gère. Pas de page par tag |
 | CMS | Sveltia CMS sur `/admin/`, connexion par jeton d'accès personnel, validations directes sur `main` |
@@ -39,8 +39,11 @@ Ordre de travail :
 .
 ├─ hugo.toml
 ├─ content/
-│  └─ articles/
-│     └─ <nom>/index.md   (+ images et autres ressources dans le même dossier)
+│  ├─ articles/
+│  │  └─ <nom>/index.md   (+ images et autres ressources dans le même dossier)
+│  └─ pages/
+│     └─ <nom>/index.md   (pages à part, servies à /<nom>/)
+├─ data/tags/             (un fichier par tag, pour Sveltia)
 ├─ layouts/               (_default/baseof.html, home, articles/single, 404, partials, index.atom.xml…)
 ├─ assets/css/site.css    (un seul fichier, voir §5)
 ├─ assets/js/             (theme.js, filter.js)
@@ -108,6 +111,9 @@ Un seul lien englobant (`<a>`), de haut en bas : titre (18 px/1,35, graisse 500)
 - En bas : section « Même tag » (cinq articles au plus, hors l'article courant, du plus récent au plus ancien, rien si aucun), puis pied de page.
 - Pied de page, sur toutes les pages : sans filet. Seul contenu : le **calendrier des contributions GitHub** (grille plate, carrés sans arrondi, couleurs `--c0` à `--c4`, cases vides ou à venir en simple contour), sous une rangée de boutons au style des tags : « 12 mois » (par défaut : 53 dernières semaines, semaine en cours à droite), puis chaque année civile ayant au moins une contribution (l'année en cours toujours). 53 colonnes sur toute la largeur ; cases d'au moins 10 px, semaines anciennes coupées à gauche sur écran étroit. Sans JavaScript : pas de boutons, « 12 mois » seul. N'apparaît que si le build a pu récupérer les données (secret `METRICS_TOKEN`, voir README).
 
+### Page à part (`/<nom>/`)
+Comme un article, avec une carte sur l'accueil et une entrée dans le flux Atom, mais « Mis à jour le JJ/MM/AAAA » remplace la date de publication et il n'y a pas de section « Même tag ».
+
 ### 404
 Phrase courte et lien vers l'accueil.
 
@@ -150,7 +156,8 @@ Un seul fichier CSS. Toutes les couleurs sont définies **une seule fois** avec 
 - Paragraphes limités à 66 caractères de large (`max-width: 66ch`), marge basse de 16 px.
 - Images : `max-width: 100%`, `height: auto`, rendues en `<figure>` avec `<figcaption>` quand une légende est fournie. Les images d'un article sont dans son dossier et s'écrivent `![texte alternatif](nom.png)`.
 - Séparateurs (`***`) : filet de 1 px `--line`, marges de 32 px.
-- Vidéos : rangées dans le dossier de l'article et insérées par `{{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}` (`poster` et `legende` facultatifs). Rendu : `<figure>` avec `<video controls playsinline preload="none">`, largeur 100 %, hauteur 80vh au plus. Rien n'est téléchargé avant le clic, jamais de lecture automatique, aucun script.
+- Vidéos : rangées dans le dossier de l'article et insérées par `{{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}` (`poster` et `legende` facultatifs ; sans `poster`, le workflow prend une image à 1 s, non enregistrée dans le dépôt). Rendu : `<figure>` avec `<video controls playsinline preload="none">`, largeur 100 %, hauteur 80vh au plus. Rien n'est téléchargé avant le clic, jamais de lecture automatique, aucun script.
+- Code depuis une forge : `{{< code "lien#L10-L40" >}}` affiche les lignes d'un fichier GitHub, GitLab, Forgejo ou Codeberg, lues à la construction (le visiteur ne contacte pas la forge), avec un lien vers la source en légende. Si la lecture échoue, il reste le lien et un avertissement dans Actions.
 - Blocs de code : fond `--sunk`, padding 16 px 20 px, `overflow-x: auto`, 14 px/1,8. Coloration avec les classes Chroma de Hugo (jamais de styles en ligne), deux palettes (clair/sombre) pilotées par le même mécanisme que §9, contraste AA dans les deux.
 - Tableaux : défilement horizontal dans leur propre cadre, jamais de débordement de la page.
 - **Aucun élément du corps ne doit pouvoir élargir la page** : `overflow-wrap: break-word` sur le conteneur, `min-width: 0` sur les éléments flex ou grille.
@@ -197,6 +204,8 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 
 - `static/admin/index.html` charge Sveltia CMS depuis un CDN **en version figée** (numéro de version explicite, jamais `latest`). Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
 - La même page déclare un composant d'éditeur « Vidéo » (`CMS.registerEditorComponent`) : un bouton de la barre d'outils qui demande le fichier vidéo, une image d'aperçu et une légende, range les fichiers dans le dossier de l'article et écrit la ligne `{{< video … >}}` du §7.
+- Un second composant, « Code depuis une forge », écrit la ligne `{{< code … >}}` du §7. L'aperçu de l'éditeur utilise la feuille de style du site.
+- Tags : `tags` reste une simple liste dans l'article ; Sveltia la propose en menu à partir de `data/tags/`. Pas d'interrupteur par tag.
 - `static/admin/config.yml` : fournis la configuration validée dans `proto/hugo` ; elle prime sur l'exemple ci-dessous. Si la configuration du prototype ne couvre pas un point, vérifie la documentation actuelle de Sveltia.
   ```yaml
   backend: { name: github, repo: fbmguerin/fbmguerin.github.io, branch: main }

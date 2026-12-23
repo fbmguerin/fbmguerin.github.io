@@ -4,11 +4,14 @@
 <article>
 <h1>{{ .Title }}</h1>
 <p class="infos">
+{{- $page := eq .Section "pages" }}
+{{- if not $page }}
 <time class="pastille" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01" }}</time>
+{{- end }}
 {{- $publie := partial "date-paris.html" .Date }}
 {{- $revise := partial "date-paris.html" .Lastmod }}
-{{- if gt $revise $publie }}
-<span>Révisé le <time datetime="{{ $revise }}">{{ (time.AsTime $revise).Format "02/01/2006" }}</time></span>
+{{- if or $page (gt $revise $publie) }}
+<span>{{ if $page }}Mis à jour le{{ else }}Révisé le{{ end }} <time datetime="{{ $revise }}">{{ (time.AsTime $revise).Format "02/01/2006" }}</time></span>
 {{- end }}
 {{- range partial "tags.html" . }}
 <a class="tag" href="{{ site.Home.RelPermalink }}#{{ . }}"><span class="pastille {{ partial "tag-couleur.html" . }}">{{ . }}</span></a>
@@ -24,7 +27,7 @@
 {{- range (where site.RegularPages "Section" "articles").ByDate.Reverse -}}
   {{- if and (ne . $) (lt (len $voisins) 5) (intersect $tags (partial "tags.html" .)) }}{{ $voisins = $voisins | append . }}{{ end -}}
 {{- end }}
-{{- with $voisins }}
+{{- if not $page }}{{ with $voisins }}
 <section class="voisins" aria-labelledby="meme-tag">
 <h2 id="meme-tag">Même tag</h2>
 <ul>
@@ -33,6 +36,6 @@
 {{- end }}
 </ul>
 </section>
-{{- end }}
+{{- end }}{{ end }}
 </div>
 {{ end }}

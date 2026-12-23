@@ -9,7 +9,7 @@
 <body>
 <!-- Sveltia CMS, version figée (à monter à la main). Lit config.yml dans ce dossier.
      Seule page du site qui charge un script externe ; elle ne sert qu'à l'auteur. -->
-<script src="https://unpkg.com/@sveltia/cms@0.265.0/dist/sveltia-cms.js"></script>
+<script src="https://unpkg.com/@sveltia/cms@5.20.0/dist/sveltia-cms.js"></script>
 <script>
 // Bouton « Vidéo » de l'éditeur. Il écrit dans le texte une ligne
 //   {{< video src="nom.mp4" poster="apercu.webp" legende="…" >}}
@@ -20,6 +20,9 @@ CMS.registerEditorComponent({
   label: 'Vidéo',
   icon: 'movie',
   trigger: 'button',
+  mode: 'dialog',
+  summary: '{{legende}} {{src}}',
+  thumbnail: 'poster',
   fields: [
     { name: 'src', label: 'Vidéo', widget: 'file', accept: 'video/mp4,video/webm',
       hint: 'MP4 de quelques Mo : un gros fichier peut faire échouer l\'enregistrement (voir README).' },
@@ -52,6 +55,20 @@ CMS.registerEditorComponent({
     return figure;
   },
 });
+
+CMS.registerEditorComponent({
+  id: 'code-forge', label: 'Code depuis une forge', icon: 'code_blocks', trigger: 'button', mode: 'dialog', summary: '{{url}}',
+  fields: [{ name: 'url', label: 'Lien vers les lignes', widget: 'string', hint: 'GitHub, GitLab, Codeberg ou autre Forgejo. Ex. : …/blob/…/fichier.py#L10-L30' }],
+  pattern: /^\{\{< code "(?<url>[^"]*)" >\}\}$/m,
+  toBlock: ({ url = '' }) => `{{< code "${url.trim()}" >}}`,
+  toPreview: ({ url = '' }) => { const a = document.createElement('p'); a.textContent = 'Code : ' + url; return a; },
+});
+CMS.registerPreviewStyle('/css/apercu.css');
+const Apercu = createClass({ render() {
+  const e = this.props.entry;
+  return h('main', {}, h('div', { className: 'conteneur etroit' }, h('h1', {}, e.getIn(['data','title'])), h('div', { className: 'corps' }, this.props.widgetFor('body'))));
+}});
+for (const c of ['articles','pages']) CMS.registerPreviewTemplate(c, Apercu);
 </script>
 </body>
 </html>

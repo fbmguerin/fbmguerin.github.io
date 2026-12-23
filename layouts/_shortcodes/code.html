@@ -1,0 +1,31 @@
+{{- /* {{< code "lien vers des lignes de code" >}} : affiche ces lignes, lues sur la forge à la
+       construction du site. Le visiteur ne contacte jamais la forge. Adresses reconnues :
+         GitHub            https://github.com/<compte>/<dépôt>/blob/<réf>/<chemin>#L10-L40
+         GitLab            https://<serveur>/<groupe…>/<dépôt>/-/blob/<réf>/<chemin>#L10-40
+         Forgejo, Codeberg https://<serveur>/<compte>/<dépôt>/src/(commit|branch|tag)/<réf>/<chemin>#L10-L40
+       Si la lecture échoue, il reste le lien et un avertissement dans Actions. */ -}}
+{{- $url := .Get 0 -}}
+{{- $lien := index (split $url "#") 0 | replaceRE `\?.*$` "" -}}
+{{- $l := findRESubmatch `#L(\d+)(?:C\d+)?(?:-L?(\d+)(?:C\d+)?)?$` $url 1 -}}
+{{- $de := 1 }}{{ $a := 0 }}{{ with index $l 0 }}{{ $de = int (index . 1) }}{{ $a = int (index . 2 | default (index . 1)) }}{{ end -}}
+{{- $brut := "" }}{{ $depot := "" -}}
+{{- with index (findRESubmatch `^https://github\.com/([^/]+/[^/]+)/blob/(.+)$` $lien 1) 0 -}}
+  {{- $depot = index . 1 }}{{ $brut = printf "https://raw.githubusercontent.com/%s/%s" (index . 1) (index . 2) -}}
+{{- else with index (findRESubmatch `^(https://[^/]+)/(.+)/-/blob/(.+)$` $lien 1) 0 -}}
+  {{- $depot = index . 2 }}{{ $brut = printf "%s/%s/-/raw/%s" (index . 1) (index . 2) (index . 3) -}}
+{{- else with index (findRESubmatch `^(https://[^/]+)/([^/]+/[^/]+)/src/((?:commit|branch|tag)/.+)$` $lien 1) 0 -}}
+  {{- $depot = index . 2 }}{{ $brut = printf "%s/%s/raw/%s" (index . 1) (index . 2) (index . 3) -}}
+{{- else }}{{ errorf "%s : lien de code non reconnu : %s" .Position $url }}{{ end -}}
+{{- $nom := path.Base $lien -}}
+{{- $lang := .Get 1 | default (strings.TrimPrefix "." (path.Ext $nom)) | default "text" -}}
+{{- if not (transform.CanHighlight $lang) }}{{ $lang = "text" }}{{ end -}}
+<figure>
+{{- with try (resources.GetRemote $brut) -}}
+  {{- with .Err }}{{ warnf "%s : code illisible : %s" $.Position . }}
+  {{- else with .Value -}}
+    {{- $t := split (strings.TrimRight "\n" .Content) "\n" -}}
+    {{- if $a }}{{ $t = first $a $t }}{{ end -}}
+    {{- highlight (delimit (after (sub $de 1) $t) "\n") $lang -}}
+  {{- else }}{{ warnf "%s : fichier absent : %s" $.Position $url }}{{ end -}}
+{{- end -}}
+<figcaption><a href="{{ $url }}" target="_blank" rel="noopener">{{ $nom }}{{ if $a }}, {{ if gt $a $de }}lignes {{ $de }} à {{ $a }}{{ else }}ligne {{ $de }}{{ end }}{{ end }}<span class="masque"> (nouvel onglet)</span></a> · {{ $depot }} · {{ (urls.Parse $url).Host }}</figcaption></figure>

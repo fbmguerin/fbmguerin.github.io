@@ -79,6 +79,24 @@ jobs:
             "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
 
+      # Une vidéo sans image d'aperçu en reçoit une, prise à 1 s (non enregistrée dans le dépôt).
+      # Un échec ne bloque pas le site : la vidéo sort alors sans aperçu.
+      - name: Aperçus des vidéos
+        continue-on-error: true
+        run: |
+          manquantes=$(find content \( -name '*.mp4' -o -name '*.webm' \) | while read -r v; do
+            [ -e "$v.webp" ] || grep -qF "$(basename "$v")\" poster=" "$(dirname "$v")/index.md" || echo "$v"
+          done)
+          [ -n "$manquantes" ] || exit 0
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          echo "$manquantes" | while read -r v; do
+            for t in 1 0; do # à 1 s, ou la première image si la vidéo est plus courte
+              ffmpeg -nostdin -v error -y -ss $t -i "$v" -frames:v 1 -vf "scale='min(1280,iw)':-2" "$v.webp" && break
+              rm -f "$v.webp" # une image incomplète bloquerait Hugo
+            done
+            [ -e "$v.webp" ] || echo "::warning::Pas d'aperçu pour $v"
+          done
+
       - name: Construire
         run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/" --destination _site
 

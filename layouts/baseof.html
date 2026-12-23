@@ -9,6 +9,8 @@
 {{- with .Description | default (and .IsPage (partial "resume.html" .)) }}
 <meta name="description" content="{{ . }}">
 {{- end }}
+{{- /* Même feuille à une adresse fixe : aperçu des articles dans Sveltia */ -}}
+{{- (resources.Get "css/site.css" | resources.Copy "css/apercu.css").Publish }}
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- with site.Home.OutputFormats.Get "atom" }}
