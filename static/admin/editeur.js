@@ -197,7 +197,7 @@ const sauver = () => {
     if (f.garde === f.cur && f.gardeBase === f.base) continue;
     f.garde = f.cur; f.gardeBase = f.base;
     const { path, sha, base, cur } = f;
-    (cur === base ? idbKeyval.del(path, reserve) : idbKeyval.set(path, { path, sha, base, cur }, reserve)).catch(() => { filet = false; });
+    (async () => cur === base ? idbKeyval.del(path, reserve) : idbKeyval.set(path, { path, sha, base, cur }, reserve))().catch(() => { filet = false; });
   }
 };
 const change = () => { calculerCouleurs(); sauver(); if (!occupe) dire(); };   // un message ne survit pas à la modification suivante
@@ -637,7 +637,8 @@ const ouvrir = async (d) => {
   $("quitter").hidden = false;
   scrollTo(0, 0);
   afficher();
-  if (repris) dire("", "Travail non enregistré repris.");
+  if (!filet) dire("echec", "Le navigateur bloque le stockage.", " Enregistre avant de fermer la page : ton travail n'est gardé nulle part ailleurs.");
+  else if (repris) dire("", "Travail non enregistré repris.");
 };
 const accueil = $("contenu").firstElementChild;
 const oublier = () => { memoire(session, "editeur-jeton", null); memoire(local, "editeur-jeton", null); };
