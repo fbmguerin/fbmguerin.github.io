@@ -71,11 +71,13 @@ li.choisie .carte { outline: 2px solid var(--ac); outline-offset: -2px; }
 /* Article */
 .conteneur.large { max-width: 1400px; }
 .article :is(.barre, .bas-page) .conteneur { max-width: 1400px; }   /* la barre s'aligne sur les volets */
-.titre { display: block; width: 100%; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--line); background: var(--card); color: var(--tx); font: 500 32px/1.2 system-ui, sans-serif; resize: none; field-sizing: content; }
+.titre { display: block; width: 100%; margin: 0; padding: 8px 12px; border: 1px solid var(--line); background: var(--card); color: var(--tx); font: 500 32px/1.2 system-ui, sans-serif; resize: none; field-sizing: content; }
 .fiche { display: grid; gap: var(--gouttiere); margin-bottom: 24px; }
 .rubrique { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
 .etiquette { padding-top: 8px; color: var(--tx2); font-size: 14px; }
-.rubrique textarea { width: 100%; resize: vertical; field-sizing: content; }
+.rubrique:has(> .titre) { margin-bottom: var(--gouttiere); }
+.etiquette:has(+ .titre) { padding-top: 17px; }   /* au milieu de la première ligne du titre */
+.fiche textarea { width: 100%; resize: vertical; field-sizing: content; }
 .volets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gouttiere); }
 .volets > * { min-width: 0; height: calc(100vh - 220px); min-height: 420px; border: 1px solid var(--line); }
 .redaction { display: flex; flex-direction: column; background: var(--card); }
@@ -139,7 +141,7 @@ details li { overflow-wrap: anywhere; }
   .titre { font-size: 26px; }
   .etat { font-size: 13px; }
   .rubrique { grid-template-columns: minmax(0, 1fr); }
-  .etiquette { padding: 0 0 4px; }
+  .rubrique .etiquette { padding: 0 0 4px; }
   .mise .icone:has(span) { width: 44px; }
   .bas-page .ligne { gap: 8px; }
 }

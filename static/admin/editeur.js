@@ -429,7 +429,7 @@ const vueArticle = (f) => {
     if (onglets.offsetHeight) scrollTo(0, defilement[vue] ?? Math.min(scrollY, onglets.previousSibling.offsetTop + onglets.previousSibling.offsetHeight));   // sinon, onglets en haut
   };
   onglets.append(...[["texte", "Texte"], ["apercu", "Aperçu"], ["options", "Tags et options"]].map(([vue, nom]) => el("button", { type: "button", "data-vue": vue, onclick: () => montrer(vue) }, nom)));
-  const jusqua = el("label", { hidden: !m.epingle }, "jusqu'au", el("input", { type: "date", className: "champ", value: String(m.epingle_jusqu_au ?? "").slice(0, 10), onchange: (e) => regler("epingle_jusqu_au", e.target.value) }));
+  const jusqua = el("label", { className: "option", hidden: !m.epingle }, "jusqu'au", el("input", { type: "date", className: "champ", value: String(m.epingle_jusqu_au ?? "").slice(0, 10), onchange: (e) => regler("epingle_jusqu_au", e.target.value) }));
   const option = (nom, actif, appliquer) => el("label", { className: "option" }, el("input", { type: "checkbox", checked: !!actif, onchange: (e) => appliquer(e.target.checked) }), nom);
 
   const zoneTags = el("div");
@@ -508,7 +508,7 @@ const vueArticle = (f) => {
   page.append(...[
     el("a", { className: "retour", href: "#" }, "Retour aux articles"),
     f.erreur && el("p", { className: "alerte" }, `En-tête illisible, à corriger sur GitHub : ${f.erreur}`),
-    el("textarea", { className: "titre", rows: 1, value: titre(f), readOnly: !!f.erreur, "aria-label": "Titre", onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); }, oninput: (e) => { const v = e.target.value.replace(/\n/g, " ").trim(); if (v) regler("title", v); } }),
+    rubrique("Titre", el("textarea", { className: "titre", rows: 1, value: titre(f), readOnly: !!f.erreur, "aria-label": "Titre", onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); }, oninput: (e) => { const v = e.target.value.replace(/\n/g, " ").trim(); if (v) regler("title", v); } })),
     onglets,
     el("div", { className: "fiche", inert: !!f.erreur },
       rubrique("Tags", zoneTags),
