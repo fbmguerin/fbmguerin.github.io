@@ -3,7 +3,7 @@
 # - Ne déploie que la branche main.
 # - Reconstruction quotidienne : nécessaire pour que les épingles expirent
 #   (epingle_jusqu_au est comparé à la date de construction).
-# - Sveltia CMS (/admin/) est un simple fichier statique : rien à construire.
+# - L'éditeur (/admin/) est fait de fichiers statiques : rien à construire.
 
 name: Pages
 

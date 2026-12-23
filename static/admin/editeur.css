@@ -1,0 +1,101 @@
+/* Éditeur (/admin/) : seulement ce qui s'ajoute à la feuille du site (assets/css/site.css, servie en
+   /css/apercu.css). Mêmes couleurs, mêmes interdits. */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+[hidden] { display: none !important; }
+body { padding-bottom: 96px; }
+.etat { flex: 1; color: var(--tx3); font-size: 14px; text-align: right; }
+.bouton, .champ {
+  min-height: 40px; padding: 6px 12px; border: 0; background: var(--card);
+  color: var(--tx); font: inherit; font-size: 15px;
+}
+.bouton { display: inline-flex; align-items: center; cursor: pointer; user-select: none; }
+.bouton:focus-within { outline: 2px solid var(--ac); outline-offset: 2px; }
+.bouton:hover { background: var(--hover); }
+.bouton:disabled { background: var(--chip); color: var(--tx3); cursor: default; }
+.bouton.fort { background: var(--tx); color: var(--bg); }
+.bouton.fort:hover { background: var(--ac); }
+.champ::placeholder { color: var(--tx3); opacity: 1; }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gouttiere); }
+.fiche > .ligne + .ligne { margin-top: var(--gouttiere); }
+.tags { margin: 0; }
+.outils { margin-bottom: var(--gouttiere); }
+.discret { color: var(--tx2); font-size: 14px; }
+
+/* Tag posé sur une partie seulement de la sélection */
+.tags button[aria-pressed="mixed"] { outline: 2px solid var(--tag, var(--tx2)); outline-offset: -2px; }
+.tags button[aria-pressed="mixed"]:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+
+/* Carte : la case se pose dans le coin, hors du lien */
+.grille > li { position: relative; }
+.carte h2 { padding-right: 32px; }
+.choix { position: absolute; top: 0; right: 0; width: 52px; height: 52px; cursor: pointer; }
+.choix input {
+  appearance: none; position: absolute; top: 20px; right: 20px; width: 20px; height: 20px;
+  margin: 0; border: 1.5px solid var(--tx3); background: var(--card); cursor: pointer;
+}
+.choix input:checked { border-color: var(--ac); background: var(--ac); }
+.choix svg { position: absolute; top: 20px; right: 20px; width: 20px; height: 20px; color: var(--card); pointer-events: none; }
+.choix input:not(:checked) + svg { display: none; }
+li.choisie .carte { outline: 2px solid var(--ac); outline-offset: -2px; }
+
+/* Barres du bas : sélection, puis modifications en attente */
+.bas-page { position: fixed; inset: auto 0 0; z-index: 2; max-height: 60vh; overflow-y: auto; border-top: 1px solid var(--line); background: var(--bg); }
+.bas-page .conteneur { padding-block: 12px; }
+.bas-page > * + * { border-top: 1px solid var(--line); }
+.bas-page strong { font-size: 15px; }
+.pousse { margin-left: auto; }
+.court { width: 150px; }
+.champ.large { flex: 1; min-width: 200px; }
+
+/* Éditeur */
+.conteneur.large { max-width: 1400px; }
+.titre { display: block; width: 100%; margin: 0 0 16px; padding: 8px 12px; border: 0; background: var(--card); color: var(--tx); font: 500 32px/1.2 system-ui, sans-serif; resize: none; field-sizing: content; }
+.fiche { margin-bottom: 16px; }
+.fiche label { display: inline-flex; align-items: center; gap: 8px; color: var(--tx2); font-size: 14px; }
+.fiche .resume { display: flex; flex-wrap: nowrap; }
+.fiche .resume textarea { flex: 1; min-width: 0; min-height: 40px; resize: vertical; field-sizing: content; }
+.fiche button[aria-pressed="true"] { background: var(--tx); color: var(--bg); }
+.volets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gouttiere); }
+.volets > * { min-width: 0; height: calc(100vh - 220px); min-height: 420px; overflow-y: auto; }
+#texte { display: block; width: 100%; padding: 20px; border: 0; background: var(--card); color: var(--tx); font: 15px/1.7 ui-monospace, monospace; resize: none; }
+#apercu { padding: 0 20px 20px; border: 1px solid var(--line); }
+#apercu .corps > :first-child { margin-top: 20px; }
+#onglets { display: none; }
+details { margin-bottom: var(--gouttiere); font-size: 14px; }
+summary { width: fit-content; min-height: 24px; color: var(--tx2); cursor: pointer; }
+details ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+details li { overflow-wrap: anywhere; }
+.vide { display: block; padding: 24px; background: var(--sunk); color: var(--tx2); font-size: 14px; }
+
+/* Connexion et liste des modifications */
+.carte.pose { min-height: 0; }
+.carte.pose:hover { background: var(--card); }
+.carte.pose:hover h2 { color: inherit; }
+.carte.pose form { display: flex; flex-wrap: wrap; gap: var(--gouttiere); }
+.carte.pose .champ { flex: 1; min-width: 200px; background: var(--chip); }
+.carte.pose label { display: flex; align-items: center; gap: 8px; flex-basis: 100%; min-height: 24px; font-size: 14px; }
+.pile { grid-template-columns: minmax(0, 1fr); }
+#annonce { padding-top: 24px; }
+#annonce p { margin: 0; }
+.alerte { margin: 0 0 16px; padding: 12px 16px; border-left: 2px solid var(--ac); background: var(--card); }
+.diff { margin: 0 0 24px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.diff span { display: block; }
+.diff .plus { color: var(--code-chaine); }
+.diff .moins { color: var(--code-suppr); }
+.diff .saut { color: var(--tx3); }
+
+@media (max-width: 900px) {
+  #onglets { display: flex; }
+  .volets { grid-template-columns: minmax(0, 1fr); }
+  .volets[data-vue="texte"] #apercu, .volets[data-vue="apercu"] #texte { display: none; }
+}
+@media (max-width: 600px) {
+  .bouton, .champ, .fiche .resume textarea, summary, .carte.pose label { min-height: 44px; }
+  summary { padding-block: 10px; }
+  .champ, #texte { font-size: 16px; }
+  .titre { font-size: 26px; }
+  .etat { font-size: 13px; }
+}
+/* Article : la barre s'aligne sur les volets, plus larges que la liste */
+body:has(.conteneur.large) :is(.barre .conteneur, .bas-page .conteneur, #annonce) { max-width: 1400px; }

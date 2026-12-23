@@ -1,27 +1,33 @@
 # fbmguerin.github.io
 
-Le site de [François Guerin](https://fbmguerin.github.io/) : un journal d'articles qui sert aussi de CV. [Hugo](https://gohugo.io/), GitHub Pages, [Sveltia CMS](https://sveltiacms.app/). Pas de pisteur, aucune police externe.
+Le site de [François Guerin](https://fbmguerin.github.io/) : un journal d'articles qui sert aussi de CV. [Hugo](https://gohugo.io/), GitHub Pages, un petit éditeur maison sur `/admin/`. Pas de pisteur, aucune police externe.
 
 ## Reprendre ce thème
 
 1. **Forkez** ce dépôt en le nommant `<votre-compte>.github.io`, pour être servi à `https://<votre-compte>.github.io/`.
 2. **Activez GitHub Pages** : *Settings → Pages → Source : GitHub Actions*. Chaque push sur `main` publie le site, et une reconstruction a lieu chaque nuit.
 3. **Adaptez `hugo.toml`** : `baseURL`, `title`, et dans `[params]` : `github`, `avatar`, `favoris`, `courriel_nom`, `courriel_domaine`.
-4. **Adaptez `static/admin/config.yml`** : `backend.repo` = `<votre-compte>/<votre-compte>.github.io`.
+4. **Adaptez `static/admin/index.html`** : `data-depot` = `<votre-compte>/<votre-compte>.github.io`, et le nom et l'avatar de la barre.
 5. **Remplacez le contenu** : videz `content/articles/`, mettez votre nom dans `LICENSE` et `LICENSE-CONTENT.md`, supprimez `docs/` si vous voulez.
 
 Pour construire en local : `hugo server` (Hugo 0.169.0, la version figée dans `.github/workflows/pages.yml`).
 
-## Sveltia CMS (`/admin/`)
+## Éditeur (`/admin/`)
 
-Rien à installer : Sveltia est chargé depuis unpkg, en version figée dans `static/admin/index.html`.
+Rien à installer et aucun serveur : la page lit et écrit le dépôt par l'API de GitHub, depuis le navigateur.
 
 1. Créez un jeton GitHub : *Settings → Developer settings → Fine-grained tokens*, limité à ce dépôt, permission *Contents : Read and write*.
-2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page), puis *Sign in with Token*.
-3. Chaque enregistrement est un commit sur `main`. Les images sont réduites en WebP et rangées dans le dossier de l'article.
-4. Le bouton **Vidéo** (icône de pellicule) insère une vidéo : fichier MP4, image d'aperçu facultative (sinon, une image est prise dans la vidéo à la publication), légende. Les fichiers vont dans le dossier de l'article, et le texte reçoit une ligne `{{< video src="nom.mp4" … >}}`. Gardez les vidéos légères (quelques Mo) : l'envoi passe par l'API GitHub, qui coupe les requêtes trop lentes, et le site publié ne doit pas dépasser 1 Go. Une grosse vidéo s'ajoute plutôt par git, à côté de `index.md`, avec la même ligne écrite à la main.
-5. Le bouton **Code depuis une forge** affiche des lignes de code à partir de leur lien.
-6. Les **tags** se choisissent dans un menu et sont rangés dans `data/tags/`. Pour en renommer un partout : section *Tags*, ouvrir le tag, menu ⋮ puis *Modifier le slug*. Un tag créé ou renommé demande aussi d'ajuster `view_filters` dans `static/admin/config.yml`.
+2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page) et collez le jeton. Il est oublié à la fermeture de l'onglet, sauf si vous cochez *Rester connecté* : il est alors gardé dans le navigateur.
+3. **Tags** : cochez des articles, puis cliquez sur un tag pour l'ajouter ou le retirer. Filtrez par un tag pour le renommer ou le retirer partout.
+4. **Créer** : un article naît en brouillon. Son adresse vient du titre et se change jusqu'au premier enregistrement.
+5. **Images et vidéos** : bouton *Image ou vidéo*, glisser-déposer ou coller. Les images sont réduites en WebP, ce qui efface aussi leurs métadonnées. Les vidéos (MP4, WebM, 40 Mo au plus) partent telles quelles, avec leurs métadonnées : une vidéo de téléphone peut contenir le lieu où elle a été filmée. Les fichiers vont dans le dossier de l'article.
+6. **Enregistrer** : un seul commit sur `main` pour toutes les modifications en attente ; *Voir* les montre d'abord. Avant cela, le travail est gardé dans le navigateur. Si un article a changé ailleurs entre-temps, rien n'est écrit et l'éditeur demande quelle version garder.
+
+Les bibliothèques (Markdown, YAML, différences…) sont chargées depuis unpkg, en version figée et contrôlée par empreinte (`integrity`) dans `static/admin/index.html`. Pour en mettre une à jour : changer la version dans l'adresse, puis l'empreinte :
+
+```sh
+curl -s https://unpkg.com/<paquet>@<version>/<fichier> | openssl dgst -sha384 -binary | base64
+```
 
 ## Calendrier GitHub (pied de page)
 

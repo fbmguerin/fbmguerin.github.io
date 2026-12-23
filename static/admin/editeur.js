@@ -1,0 +1,609 @@
+// Éditeur du site (docs/SPEC.md §12). Aucun serveur : la page parle directement à l'API de GitHub.
+// Dépôt et branche sont réglés dans index.html (data-depot, data-branche).
+// Tout ce qui n'est pas propre au site est confié à des bibliothèques, chargées par index.html en
+// version figée : marked (Markdown), DOMPurify (nettoyage de l'aperçu), js-yaml (en-têtes),
+// jsdiff (différences), idb-keyval (travail non enregistré), markdown-toolbar-element (boutons).
+(() => {
+"use strict";
+const { depot: DEPOT, branche: BRANCHE } = document.documentElement.dataset;
+const DEMO = JSON.parse(document.getElementById("demo")?.textContent || "null");   // copie d'essai, absente du site
+const SITE = `https://${DEPOT.split("/")[1]}/`;
+const SCHEMA = { schema: jsyaml.CORE_SCHEMA };
+const POIDS_MAX = 40e6;          // octets par fichier ; au-delà, passer par git
+const COTE_MAX = 2048;           // pixels, plus grand côté d'une image
+
+/* ---------- Petits outils ---------- */
+const $ = (id) => document.getElementById(id);
+const el = (nom, props = {}, ...enfants) => {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e) e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  e.append(...enfants.flat().filter((x) => x != null && x !== false));
+  return e;
+};
+const bouton = (texte, onclick, props = {}) => el("button", { type: "button", className: "bouton", onclick, ...props }, texte);
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+const dire = (texte, ...suite) => { $("message").replaceChildren(texte, ...suite); $("annonce").hidden = !texte; };
+const memoire = (zone, cle, v) => { try { return v === undefined ? zone().getItem(cle) : v === null ? zone().removeItem(cle) : zone().setItem(cle, v); } catch { return null; } };
+const session = () => sessionStorage, local = () => localStorage;
+const normaliser = (t) => String(t).toLowerCase().trim().replace(/\s+/g, "-");   // comme layouts/_partials/tags.html
+const TAG = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
+const adresser = (t) => t.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-$/, "") || "sans-nom";
+
+/* ---------- En-tête YAML : seules les clés touchées sont réécrites, le reste garde sa forme ---------- */
+const decouper = (texte) => {
+  const m = /^---\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(texte);
+  return m ? { entete: m[1] ?? "", corps: texte.slice(m[0].length) } : { entete: null, corps: texte };
+};
+const recoller = (entete, corps) => entete === null ? corps : `---\n${entete}---\n${corps}`;
+const enYaml = (o) => jsyaml.dump(o, { lineWidth: -1, ...SCHEMA });
+const ORDRE = ["title", "date", "tags", "resume", "draft", "epingle", "epingle_jusqu_au", "lang"];
+const poser = (texte, cle, valeur) => {
+  const { entete, corps } = decouper(texte);
+  const vide = valeur == null || valeur === "" || (Array.isArray(valeur) && !valeur.length);
+  const neuf = vide ? "" : Array.isArray(valeur) ? `${cle}:\n${valeur.map((v) => `  - ${enYaml(v).trimEnd()}\n`).join("")}` : enYaml({ [cle]: valeur }).trimEnd() + "\n";
+  const blocs = (entete ?? "").split(/^(?=[A-Za-z_][\w-]*[ \t]*:)/m);
+  const cleDe = (b) => b.split(":")[0].trim();
+  const i = blocs.findIndex((b) => cleDe(b) === cle);
+  if (i >= 0) blocs[i] = neuf;
+  else blocs.splice(blocs.findLastIndex((b) => ORDRE.includes(cleDe(b)) && ORDRE.indexOf(cleDe(b)) < ORDRE.indexOf(cle)) + 1, 0, neuf);
+  return entete === null && vide ? texte : recoller(blocs.join(""), corps);
+};
+
+/* ---------- Dépôt : GitHub, ou la copie d'essai ---------- */
+// Un article ou une page = un dossier : index.md (texte) et ses médias (connus par leur empreinte git).
+const estSuivi = (p) => /^content\/(articles|pages)\/[^/]+\/./.test(p);
+const estTexte = (p) => /^content\/[^/]+\/[^/]+\/index\.md$/.test(p);
+const base64 = (blob) => new Promise((ok, non) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = () => non(r.error); r.readAsDataURL(blob); });
+
+const depotGitHub = (jeton) => {
+  const api = async (methode, route, donnees) => {
+    let r;
+    try {
+      r = await fetch(`https://api.github.com/repos/${DEPOT}/${route}`, {
+        method: methode, cache: "no-store", body: donnees && JSON.stringify(donnees),
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${jeton}`, "X-GitHub-Api-Version": "2022-11-28" },
+      });
+    } catch { throw Object.assign(new Error("GitHub ne répond pas. Tes modifications restent dans la page."), { code: 0 }); }
+    if (r.ok) return r.json();
+    const { message = "inconnue" } = await r.json().catch(() => ({}));
+    const clair = /rate limit/i.test(message) ? "GitHub limite les requêtes : réessaie dans quelques minutes."
+      : { 401: "Jeton refusé : il est faux ou expiré.", 403: "GitHub refuse : le jeton doit avoir la permission Contents en lecture et écriture sur ce dépôt." }[r.status];
+    throw Object.assign(new Error(clair || `Erreur GitHub ${r.status} : ${message}`), { code: r.status });
+  };
+  const arbre = async (commit) => {
+    const a = await api("GET", `git/trees/${commit}?recursive=1`);
+    if (a.truncated) throw new Error("Dépôt trop gros : liste de fichiers incomplète.");
+    return new Map(a.tree.filter((f) => f.type === "blob" && estSuivi(f.path)).map((f) => [f.path, f.sha]));
+  };
+  // Contenu connu d'un fichier : son texte, ou l'empreinte d'un média (rien n'est téléchargé)
+  const lireFichier = async (path, sha) => {
+    if (!sha || !estTexte(path)) return sha;
+    const { content } = await api("GET", `git/blobs/${sha}`);
+    return new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  };
+  const tete = async (b = BRANCHE) => (await api("GET", `git/ref/heads/${b}`)).object.sha;
+  const lireTout = (paires) => Promise.all(paires.map(async ([path, sha]) => ({ path, sha, base: await lireFichier(path, sha) })));
+  let vu = "";   // commit affiché, pour l'adresse des médias
+  return {
+    async charger() {
+      try { vu = await tete(); } catch (e) {
+        if (e.code !== 404 || BRANCHE === "main") throw e;
+        vu = (await api("POST", "git/refs", { ref: `refs/heads/${BRANCHE}`, sha: await tete("main") })).object.sha;   // branche d'essai
+      }
+      return { commit: vu, liste: await lireTout([...await arbre(vu)]) };
+    },
+    // Tout ce qui a changé à distance depuis le chargement, articles non touchés compris :
+    // sinon une version périmée d'un article écraserait la nouvelle à l'enregistrement suivant.
+    async ecarts(commit, connus) {
+      const t = await tete();
+      if (t === commit) return { commit: t, liste: [] };
+      const distants = await arbre(t);
+      const chemins = [...new Set([...connus.keys(), ...distants.keys()])].filter((p) => (distants.get(p) ?? null) !== (connus.get(p)?.sha ?? null));
+      vu = t;
+      return { commit: t, liste: await lireTout(chemins.map((p) => [p, distants.get(p) ?? null])) };
+    },
+    // Un seul commit pour tout le lot ; force: false, GitHub refuse si la branche a bougé entre-temps
+    async ecrire(commit, lot, message, avancer) {
+      const tree = [], envois = lot.filter((f) => f.cur instanceof Blob);
+      for (const { path, cur } of lot) {
+        const entree = { path, mode: "100644", type: "blob" };
+        if (cur === null) entree.sha = null;
+        else if (cur instanceof Blob) { avancer(`Envoi ${envois.findIndex((f) => f.path === path) + 1}/${envois.length}`); entree.sha = (await api("POST", "git/blobs", { content: await base64(cur), encoding: "base64" })).sha; }
+        else entree.content = cur;
+        tree.push(entree);
+      }
+      avancer("Enregistrement");
+      const parent = await api("GET", `git/commits/${commit}`);
+      const a = await api("POST", "git/trees", { base_tree: parent.tree.sha, tree });
+      const c = await api("POST", "git/commits", { message, tree: a.sha, parents: [commit] });
+      await api("PATCH", `git/refs/heads/${BRANCHE}`, { sha: c.sha, force: false });
+      const shas = await arbre(c.sha);
+      vu = c.sha;
+      return { commit: c.sha, shas };
+    },
+    lien: (path) => `https://raw.githubusercontent.com/${DEPOT}/${vu}/${path.split("/").map(encodeURIComponent).join("/")}`,
+  };
+};
+const depotDemo = () => ({
+  charger: async () => ({ commit: "copie", liste: [...Object.entries(DEMO.textes).map(([path, base]) => ({ path, sha: "copie", base })), ...DEMO.medias.map((path) => ({ path, sha: "copie", base: "copie" }))] }),
+  ecarts: async (commit) => ({ commit, liste: [] }),
+  ecrire: async (commit, lot) => ({ commit, shas: new Map(lot.map((f) => [f.path, "copie"])) }),
+  lien: (path) => DEMO.images[path] || "",
+});
+
+/* ---------- État ---------- */
+// fichiers : chemin → { path, sha, base, cur }. base : version du dépôt, cur : version de la page,
+// null : absent. Un texte est une chaîne ; un média est son empreinte, ou un Blob s'il vient d'être ajouté.
+let depot = null, commit, occupe = "", fichiers = new Map(), couleurs = {};
+const choisis = new Set();
+
+const modifies = () => [...fichiers.values()].filter((f) => f.cur !== f.base);
+const dossier = (f) => f.path.split("/").slice(0, 3).join("/");
+const nomDe = (f) => f.path.split("/")[2];
+const estPage = (f) => f.path.startsWith("content/pages/");
+const ancre = (f) => `${estPage(f) ? "page" : "article"}-${nomDe(f)}`;
+const fiche = (f) => {
+  if (f.lu !== f.cur) {
+    f.lu = f.cur;
+    const { entete, corps } = decouper(f.cur);
+    f.corps = corps; f.meta = {}; f.erreur = ""; f.resume = null;
+    try { f.meta = (entete?.trim() && jsyaml.load(entete, SCHEMA)) || {}; } catch (e) { f.erreur = e.message; }
+    f.tags = [...new Set([].concat(f.meta.tags ?? []).map(normaliser).filter(Boolean))];
+  }
+  return f;
+};
+const titre = (f) => String(f.meta.title ?? nomDe(f));
+const date = (f) => String(f.meta.date ?? "").slice(0, 10);
+const parDate = (a, b) => date(a).localeCompare(date(b)) || titre(b).localeCompare(titre(a), "fr");
+const articles = () => [...fichiers.values()].filter((f) => estTexte(f.path) && f.cur !== null).map(fiche).sort((a, b) => parDate(b, a));
+const medias = (d) => [...fichiers.values()].filter((f) => dossier(f) === d && !estTexte(f.path) && f.cur !== null);
+const tagsComptes = () => {
+  const n = new Map();
+  for (const f of articles()) for (const t of f.tags) n.set(t, (n.get(t) || 0) + 1);
+  return new Map([...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")));
+};
+// Même règle que layouts/_partials/tags-couleurs.html
+const calculerCouleurs = () => {
+  let i = 0; couleurs = {};
+  for (const f of articles().filter((a) => !a.meta.draft).sort((a, b) => date(a).localeCompare(date(b)) || titre(a).localeCompare(titre(b), "fr"))) for (const t of f.tags) couleurs[t] ??= `t${i++ % 8}`;
+  for (const t of tagsComptes().keys()) couleurs[t] ??= `t${i++ % 8}`;
+};
+// Travail non enregistré, gardé dans le navigateur (médias compris) jusqu'à l'enregistrement
+let reserve = null, filet = true;
+const sauver = () => {
+  for (const f of fichiers.values()) {
+    if (f.garde === f.cur && f.gardeBase === f.base) continue;
+    f.garde = f.cur; f.gardeBase = f.base;
+    const { path, sha, base, cur } = f;
+    (cur === base ? idbKeyval.del(path, reserve) : idbKeyval.set(path, { path, sha, base, cur }, reserve)).catch(() => { filet = false; });
+  }
+};
+const change = () => { calculerCouleurs(); sauver(); };
+const mettre = (path, cur) => { const f = fichiers.get(path) || { path, sha: null, base: null }; f.cur = cur; fichiers.set(path, f); return f; };
+const retablir = (liste) => { for (const f of liste) f.cur = f.base; change(); afficher(); };
+const poserTags = (f, tags) => { if (!fiche(f).erreur && tags.join() !== [].concat(f.meta.tags ?? []).join()) f.cur = poser(f.cur, "tags", tags); };
+
+/* ---------- Aperçu : mêmes conventions que les gabarits Hugo ---------- */
+const FORGE = [/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/.+$/, /^https:\/\/[^/]+\/.+\/-\/blob\/.+$/, /^https:\/\/[^/]+\/[^/]+\/[^/]+\/src\/(?:commit|branch|tag)\/.+$/];
+const estCode = (u) => FORGE.some((r) => r.test(u.split("#")[0]));
+const adressesBlob = new WeakMap();
+let rendu = null;   // article en cours de rendu
+const echap = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const media = (href) => {
+  if (/^[a-z]+:/i.test(href)) return href;
+  let nom = href; try { nom = decodeURIComponent(href); } catch { /* déjà décodé */ }
+  const f = fichiers.get(`${dossier(rendu)}/${nom}`);
+  if (!f || f.cur === null) return null;
+  if (!(f.cur instanceof Blob)) return depot.lien(f.path);
+  if (!adressesBlob.has(f.cur)) adressesBlob.set(f.cur, URL.createObjectURL(f.cur));
+  return adressesBlob.get(f.cur);
+};
+const absent = (nom) => `<span class="vide">Fichier absent du dossier : ${echap(nom)}</span>`;
+const image = ({ href, text }) => { const src = media(href); return src === null ? absent(href) : `<img src="${echap(src)}" alt="${echap(text)}">`; };
+const legender = (contenu, legende) => `<figure>${contenu}${legende ? `<figcaption>${legende}</figcaption>` : ""}</figure>`;
+const RACCOURCIS = {
+  video(args) {
+    const a = Object.fromEntries([...args.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+    const src = media(a.src || ""), poster = a.poster && media(a.poster);
+    return legender(src === null ? absent(a.src || "") : `<video controls playsinline preload="${poster ? "none" : "metadata"}" src="${echap(src)}"${poster ? ` poster="${echap(poster)}"` : ""}></video>`, echap(a.legende || ""));
+  },
+  code(args) {
+    const u = /"([^"]*)"/.exec(args)?.[1] || "";
+    return legender(`<span class="vide">${estCode(u) ? "Ces lignes seront lues sur la forge à la publication" : "Colle entre les guillemets un lien vers des lignes de code (GitHub, GitLab, Codeberg)"}</span>`, u && `<a href="${echap(u)}">${echap(u)}</a>`);
+  },
+  courriel: () => `<button type="button" class="courriel">afficher l'adresse</button>`,
+};
+const raccourci = (niveau, debut, motif) => ({
+  name: `raccourci-${niveau}`, level: niveau,
+  start: (s) => { const i = s.search(debut); return i < 0 ? undefined : i; },
+  tokenizer(s) { const m = motif.exec(s); if (m && RACCOURCIS[m[1]] && !(niveau === "block" && m[1] === "courriel")) return { type: `raccourci-${niveau}`, raw: m[0], nom: m[1], args: m[2] }; },
+  renderer: (t) => RACCOURCIS[t.nom](t.args),
+});
+// Hugo remplace les apostrophes, guillemets, tirets et points de suspension tapés au clavier
+const typo = (s) => s.replace(/(^|[\s([])'/g, "$1‘").replace(/'/g, "’").replace(/(^|[\s([])"/g, "$1“").replace(/"/g, "”").replace(/---/g, "—").replace(/--/g, "–").replace(/\.\.\./g, "…");
+const md = new marked.Marked({
+  walkTokens: (t) => { if (t.type === "text" && !t.tokens && !t.escaped) t.text = typo(t.text); },
+  extensions: [raccourci("block", /^\{\{<(?!\s*courriel)/m, /^\{\{<\s*(\w+)([^\n]*?)>\}\}[ \t]*(?:\n+|$)/), raccourci("inline", /\{\{</, /^\{\{<\s*(\w+)([^\n]*?)>\}\}/)],
+  renderer: {
+    html: () => "",   // Hugo ignore le HTML brut
+    image,
+    paragraph(t) { return t.tokens.length === 1 && t.tokens[0].type === "image" ? legender(image(t.tokens[0]), echap(t.tokens[0].title || "")) : `<p>${this.parser.parseInline(t.tokens)}</p>\n`; },
+    table(t) { return `<div class="tableau" tabindex="0">${marked.Renderer.prototype.table.call(this, t)}</div>`; },
+  },
+});
+const rendre = (f) => { rendu = f; return DOMPurify.sanitize(md.parse(fiche(f).corps), { FORBID_TAGS: ["style", "form"], ADD_URI_SAFE_ATTR: ["poster"], ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i }); };
+const resume = (f) => {
+  if (f.resume === null) {
+    let r = String(f.meta.resume ?? "");
+    if (!r) r = [...new DOMParser().parseFromString(rendre(f), "text/html").querySelectorAll("p")].map((p) => p.textContent.replace(/\s+/g, " ").trim()).find(Boolean) || "";
+    f.resume = r.length > 160 ? r.slice(0, 160).replace(/\s+\S*$/, "") + "…" : r;
+  }
+  return f.resume;
+};
+// Ce qui ferait échouer la construction du site par Hugo, donc bloquerait toute publication
+const defaut = (f) => {
+  if (!/^\d{4}-\d\d-\d\d/.test(date(f))) return "la date manque";
+  for (const m of f.corps.replace(/\{\{[<%]\/\*[\s\S]*?\*\/[>%]\}\}/g, "").matchAll(/\{\{[<%]\s*(\/?\w*)([\s\S]*?)(?:([>%]\}\})|$)/g)) {
+    if (!m[3] || !RACCOURCIS[m[1]]) return `raccourci inconnu ou mal fermé, « ${m[0].slice(0, 50)} »`;
+    if (m[1] === "code" && !estCode(/"([^"]*)"/.exec(m[2])?.[1] || "")) return "lien de code vide ou non reconnu";
+  }
+  return "";
+};
+
+/* ---------- Adresses internes ---------- */
+const adresse = () => {
+  let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* adresse mal formée */ }
+  if (h === "modifications") return { modifications: true };
+  const article = /^(article|page)-/.test(h) && articles().find((a) => ancre(a) === h);
+  return article ? { article } : { filtre: h };
+};
+const aller = (h, remplacer) => {
+  if (remplacer || location.hash.slice(1) === encodeURIComponent(h)) { history.replaceState(null, "", `#${encodeURIComponent(h)}`); afficher(); }
+  else location.hash = encodeURIComponent(h);
+};
+const garderFocus = (dessiner) => {   // un redessin ne fait pas perdre sa place au clavier
+  const cle = document.activeElement?.dataset?.f;
+  dessiner();
+  if (cle) document.querySelector(`[data-f="${CSS.escape(cle)}"]`)?.focus();
+};
+
+/* ---------- Liste ---------- */
+const boutonTag = (t, props, nb) => el("button", { type: "button", className: couleurs[t] || "", ...props }, t, nb != null && " ", nb != null && el("span", { className: "nb" }, String(nb)));
+const pastilles = (f) => [
+  el("time", { className: "pastille" }, date(f).slice(0, 7)),
+  f.tags.map((t) => el("span", { className: `pastille ${couleurs[t]}` }, t)),
+  [[estPage(f), "page"], [f.meta.draft, "brouillon"], [f.meta.epingle, "épinglé"], [f.base === null, "nouveau"], [f.base !== null && modifies().some((m) => dossier(m) === dossier(f)), "modifié"]].filter(([v]) => v).map(([, nom]) => el("span", { className: "pastille" }, nom)),
+].flat();
+const coche = () => $("coche").content.firstElementChild.cloneNode(true);
+
+const vueListe = (filtre) => {
+  const tous = articles(), comptes = tagsComptes();
+  const speciaux = { "sans-tag": (f) => !f.tags.length, brouillons: (f) => f.meta.draft, pages: estPage };
+  const actif = comptes.has(filtre) || speciaux[filtre] ? filtre : "";
+  const garde = (f) => !actif || (comptes.has(actif) ? f.tags.includes(actif) : speciaux[actif](f));
+  const visibles = tous.filter((f) => garde(f) || choisis.has(f.path)), prenables = visibles.filter((f) => !f.erreur);
+  const toutPris = prenables.length > 0 && prenables.every((f) => choisis.has(f.path));
+  const filtreur = (t, nom, n) => boutonTag(nom, { className: couleurs[t] || "", "data-f": `f-${t}`, "aria-pressed": String(t === actif), onclick: () => aller(t === actif ? "" : t) }, n);
+  $("contenu").replaceChildren(el("div", { className: "conteneur" },
+    el("h1", { className: "masque" }, "Articles"),
+    el("form", { className: "ligne outils", onsubmit: (e) => { e.preventDefault(); creer(e.target.elements.titre.value.trim(), e.submitter?.value || "articles"); } },
+      el("input", { className: "champ large", name: "titre", required: true, placeholder: "Titre d'un nouvel article", "aria-label": "Titre d'un nouvel article", autocomplete: "off" }),
+      el("button", { className: "bouton", value: "articles" }, "Créer l'article"),
+      el("button", { className: "bouton", value: "pages" }, "Créer une page à part")),
+    el("nav", { className: "tags outils", "aria-label": "Filtrer par tag" },
+      filtreur("", "tout", tous.length), [...comptes].map(([t, n]) => filtreur(t, t, n)),
+      Object.entries(speciaux).map(([t, test]) => { const n = tous.filter(test).length; return n > 0 && !comptes.has(t) && filtreur(t, t.replace("-", " "), n); })),
+    el("div", { className: "ligne outils" },
+      bouton(toutPris ? "Tout désélectionner" : `Tout sélectionner (${prenables.length})`, () => { for (const f of prenables) toutPris ? choisis.delete(f.path) : choisis.add(f.path); afficher(); }, { "data-f": "tout" }),
+      comptes.has(actif) && el("form", { className: "ligne", onsubmit: (e) => { e.preventDefault(); renommer(actif, e.target.elements.nom.value); } },
+        el("input", { className: "champ", name: "nom", value: actif, "aria-label": `Nouveau nom du tag ${actif}`, autocomplete: "off", spellcheck: false }),
+        el("button", { className: "bouton" }, "Renommer partout"),
+        bouton("Retirer partout", () => renommer(actif, "")))),
+    el("ul", { className: "grille" }, visibles.map((f) => el("li", { className: choisis.has(f.path) ? "choisie" : "" },
+      el("a", { className: "carte", href: `#${ancre(f)}` }, el("h2", {}, titre(f)), el("p", {}, f.erreur ? `En-tête illisible : ${f.erreur}` : resume(f)), el("span", { className: "bas" }, pastilles(f))),
+      el("label", { className: "choix" }, el("input", { type: "checkbox", checked: choisis.has(f.path), disabled: !!f.erreur, "data-f": `c-${f.path}`, "aria-label": `Sélectionner ${titre(f)}`, onchange: (e) => { e.target.checked ? choisis.add(f.path) : choisis.delete(f.path); afficher(); } }), coche()))))));
+};
+
+/* ---------- Tags ---------- */
+const tagSaisi = (v) => { const t = normaliser(v.trim().replace(/^#/, "")); if (t && !TAG.test(t)) { dire("Un tag ne contient que des lettres, des chiffres et des tirets."); return null; } return t; };
+const renommer = (ancien, saisie) => {
+  const nouveau = tagSaisi(saisie);
+  if (nouveau === null || nouveau === ancien) return;
+  const touches = articles().filter((f) => f.tags.includes(ancien));
+  for (const f of touches) poserTags(f, [...new Set(f.tags.map((t) => t === ancien ? nouveau : t).filter(Boolean))]);
+  change();
+  dire(nouveau ? `« ${ancien} » devient « ${nouveau} » dans ${pluriel(touches.length, "article")}.` : `« ${ancien} » retiré de ${pluriel(touches.length, "article")}.`);
+  aller(nouveau, true);
+};
+// Un clic : présent partout → retiré ; sinon → ajouté à ceux qui ne l'ont pas
+const choixTags = (cibles, apres, prefixe) => {
+  const ajouter = (t) => { for (const f of cibles) poserTags(f, [...new Set([...f.tags, t])]); change(); apres(); };
+  const saisie = el("input", { className: "champ court", placeholder: "nouveau tag", "aria-label": "Nouveau tag", autocomplete: "off", spellcheck: false, "data-f": `${prefixe}-nouveau` });
+  return el("form", { className: "tags", onsubmit: (e) => { e.preventDefault(); const t = tagSaisi(saisie.value); if (t) ajouter(t); } },
+    [...tagsComptes().keys()].map((t) => {
+      const n = cibles.filter((f) => f.tags.includes(t)).length, partout = n === cibles.length;
+      const basculer = () => { if (!partout) return ajouter(t); for (const f of cibles) poserTags(f, f.tags.filter((x) => x !== t)); change(); apres(); };
+      return boutonTag(t, { "data-f": `${prefixe}-${t}`, "aria-pressed": n === 0 ? "false" : partout ? "true" : "mixed", onclick: basculer }, n && !partout ? `${n}/${cibles.length}` : null);
+    }), saisie, el("button", { className: "masque", tabIndex: -1 }, "Ajouter"));
+};
+
+/* ---------- Création, suppression, médias ---------- */
+const libre = (nom, pris) => { let n = nom, i = 2; while (pris(n)) n = nom.replace(/(\.\w+)?$/, (ext) => `-${i}${ext}`); return n; };
+const nomLibre = (nom, genre) => libre(nom, (n) => (genre === "pages" && ["articles", "admin", "css", "js", "icons", "medias"].includes(n)) || [...fichiers.values()].some((f) => f.path.startsWith(`content/${genre}/${n}/`) && (f.cur !== null || f.base !== null)));
+const creer = (nom, genre) => {
+  if (!nom) return;
+  const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const f = mettre(`content/${genre}/${nomLibre(adresser(nom), genre)}/index.md`, `---\n${enYaml({ title: nom })}date: ${jour}\ndraft: true\n---\n\n`);
+  change(); aller(ancre(fiche(f)));
+};
+const deplacer = (f, saisie) => {   // article jamais enregistré : son adresse peut encore changer
+  const [, genre, ancien] = f.path.split("/"), voulu = adresser(saisie);
+  if (voulu === ancien) return aller(ancre(f), true);
+  const nouveau = nomLibre(voulu, genre);
+  for (const x of [...fichiers.values()].filter((y) => dossier(y) === dossier(f))) { mettre(x.path.replace(`/${ancien}/`, `/${nouveau}/`), x.cur); fichiers.get(x.path).cur = null; }
+  change(); $("contenu").dataset.article = ""; aller(ancre(fichiers.get(f.path.replace(`/${ancien}/`, `/${nouveau}/`))), true);
+};
+const supprimer = (f) => {
+  const nom = titre(f), neuf = f.base === null;
+  for (const x of fichiers.values()) if (dossier(x) === dossier(f)) x.cur = null;
+  choisis.delete(f.path); change();
+  dire(neuf ? `« ${nom} » n'avait jamais été enregistré : il est effacé.` : `« ${nom} » sera supprimé à l'enregistrement. Pour le garder : Voir, puis Annuler.`);
+  aller("", true);
+};
+// Photo : réduite, redressée et réencodée en WebP, ce qui retire aussi ses métadonnées (lieu, appareil)
+const preparer = async (file) => {
+  const direct = { "video/mp4": "mp4", "video/webm": "webm", "image/gif": "gif", "image/svg+xml": "svg" }[file.type];
+  let blob = file, ext = direct;
+  if (!direct) {
+    let source;
+    try { source = await createImageBitmap(file); } catch { throw new Error(`« ${file.name} » : format non pris en charge. Images courantes, MP4 ou WebM.`); }
+    const k = Math.min(1, COTE_MAX / Math.max(source.width, source.height));
+    const toile = el("canvas", { width: Math.round(source.width * k), height: Math.round(source.height * k) });
+    toile.getContext("2d").drawImage(source, 0, 0, toile.width, toile.height);
+    blob = await new Promise((ok) => toile.toBlob(ok, "image/webp", 0.85));
+    ext = blob.type === "image/webp" ? "webp" : "png";   // navigateur sans encodeur WebP
+  }
+  if (blob.size > POIDS_MAX) throw new Error(`« ${file.name} » dépasse ${POIDS_MAX / 1e6} Mo : ajoute-le par git.`);
+  return { blob, ext, video: file.type.startsWith("video/") };
+};
+const ligneMedia = (nom) => /\.(mp4|webm)$/i.test(nom) ? [`{{< video src="${nom}" legende="`, `" >}}`] : ["![", `](${/[\s()<>]/.test(nom) ? `<${nom}>` : nom})`];
+
+/* ---------- Article ---------- */
+const vueArticle = (f) => {
+  const m = f.meta, ici = dossier(f);
+  const regler = (cle, v) => { f.cur = poser(f.cur, cle, v); fiche(f); change(); barres(); };
+  const jusqua = el("label", { hidden: !m.epingle }, "jusqu'au", el("input", { type: "date", className: "champ", value: String(m.epingle_jusqu_au ?? "").slice(0, 10), onchange: (e) => regler("epingle_jusqu_au", e.target.value) }));
+  const bascule = (nom, actif, appliquer) => bouton(nom, (e) => { const v = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", String(v)); appliquer(v); }, { "aria-pressed": String(!!actif) });
+
+  const zoneTags = el("div");
+  const dessinerTags = () => garderFocus(() => { fiche(f); zoneTags.replaceChildren(choixTags([f], () => { dessinerTags(); barres(); }, "a")); });
+
+  const corps = el("div", { className: "corps" }), apercu = el("div", { id: "apercu", tabIndex: 0, role: "region", "aria-label": "Aperçu" }, corps);
+  let attente, dernier = null;
+  const dessiner = () => {
+    const html = rendre(f);
+    if (html !== dernier) {
+      corps.innerHTML = dernier = html;
+      for (const a of corps.querySelectorAll("a[href]")) {   // liens internes : vers le vrai site
+        try { a.href = new URL(a.getAttribute("href"), `${SITE}${ici.replace(/^content\/(pages\/)?/, "")}/`); } catch { /* adresse mal formée */ }
+        a.target = "_blank"; a.rel = "noopener";
+      }
+    }
+    dessinerMedias();
+  };
+  const texte = el("textarea", { id: "texte", value: f.corps, "aria-label": "Texte en Markdown", spellcheck: true, lang: m.lang || "fr",
+    oninput: () => { f.cur = recoller(decouper(f.cur).entete, texte.value); clearTimeout(attente); attente = setTimeout(() => { if (depot) { sauver(); barres(); dessiner(); } }, 150); },
+    onscroll: () => { const h = texte.scrollHeight - texte.clientHeight; if (h > 0) apercu.scrollTop = (texte.scrollTop / h) * (apercu.scrollHeight - apercu.clientHeight); },
+    onkeydown: (e) => { const b = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && { b: "md-bold", i: "md-italic", k: "md-link" }[e.key]; if (b) { e.preventDefault(); document.querySelector(b).click(); } },
+    onpaste: (e) => { if (e.clipboardData.files.length && !e.clipboardData.getData("text/plain")) { e.preventDefault(); joindre(e.clipboardData.files); } },
+    ondragover: (e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); },
+    ondrop: (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); joindre(e.dataTransfer.files); } } });
+  // execCommand garde l'annulation du navigateur (Ctrl+Z), que l'affectation de value perdrait
+  const inserer = (avant, apres, bloc) => {
+    texte.focus();
+    const debut = texte.selectionStart;
+    if (bloc) { const v = texte.value; avant = (debut && !/\n\n$/.test(v.slice(0, debut)) ? (v[debut - 1] === "\n" ? "\n" : "\n\n") : "") + avant; apres += /^\n\n/.test(v.slice(texte.selectionEnd)) ? "" : "\n\n"; }
+    if (!document.execCommand("insertText", false, avant + apres)) { texte.setRangeText(avant + apres); texte.dispatchEvent(new Event("input")); }
+    texte.setSelectionRange(debut + avant.length, debut + avant.length);
+  };
+  const joindre = async (liste) => {
+    for (const file of liste) {
+      try {
+        const { blob, ext } = await preparer(file);
+        if (!depot || $("texte") !== texte) return;   // article quitté pendant la conversion
+        const nom = libre(`${adresser(file.name.replace(/\.\w+$/, ""))}.${ext}`, (n) => { const x = fichiers.get(`${ici}/${n}`); return x && (x.cur !== null || x.base !== null); });
+        mettre(`${ici}/${nom}`, blob); sauver();
+        inserer(...ligneMedia(nom), true);
+      } catch (e) { dire(e.message); }
+    }
+    if (depot) { barres(); dessiner(); }
+  };
+  const zoneMedias = el("div");
+  let etatMedias = "";
+  const dessinerMedias = () => {
+    const liste = medias(ici).map((x) => ({ x, nom: x.path.slice(ici.length + 1) })).map((o) => ({ ...o, utile: f.corps.includes(o.nom) || f.corps.includes(encodeURI(o.nom)) }));
+    const etat = JSON.stringify(liste.map((o) => [o.nom, o.utile]));
+    if (etat === etatMedias) return;
+    etatMedias = etat;
+    const ouvert = zoneMedias.querySelector("details")?.open;
+    zoneMedias.replaceChildren(...(liste.length ? [el("details", { open: !!ouvert }, el("summary", {}, pluriel(liste.length, "fichier"), liste.some((o) => !o.utile) && `, dont ${liste.filter((o) => !o.utile).length} hors du texte`),
+      el("ul", {}, liste.map(({ x, nom, utile }) => el("li", { className: "ligne" }, el("span", {}, nom), !utile && el("span", { className: "discret" }, "hors du texte"),
+        bouton("Insérer", () => inserer(...ligneMedia(nom), true)), bouton("Supprimer", () => { x.cur = null; change(); barres(); dernier = null; dessiner(); }))))) ] : []));
+  };
+
+  const volets = el("div", { className: "volets", "data-vue": "texte" }, texte, apercu);
+  const onglet = (v, nom) => el("button", { type: "button", "aria-pressed": String(v === "texte"), onclick: (e) => { volets.dataset.vue = v; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", String(b === e.target)); } }, nom);
+  const outil = (balise, nom, attr = {}) => el(balise, { className: "bouton", ...attr }, nom);
+  const choixFichier = el("input", { type: "file", multiple: true, accept: "image/*,video/mp4,video/webm", className: "masque", onchange: (e) => { joindre([...e.target.files]); e.target.value = ""; } });
+  $("contenu").replaceChildren(el("div", { className: "conteneur large" },
+    el("a", { className: "retour", href: "#" }, "Retour aux articles"),
+    f.erreur && el("p", { className: "alerte" }, `En-tête illisible, à corriger sur GitHub : ${f.erreur}`),
+    el("textarea", { className: "titre", rows: 1, value: titre(f), readOnly: !!f.erreur, "aria-label": "Titre", onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); }, oninput: (e) => { const v = e.target.value.replace(/\n/g, " ").trim(); if (v) regler("title", v); } }),
+    el("div", { className: "fiche", inert: !!f.erreur },
+      el("div", { className: "ligne" }, zoneTags),
+      el("div", { className: "ligne" },
+        el("label", {}, "Date", el("input", { type: "date", className: "champ", value: date(f), onchange: (e) => e.target.value && regler("date", e.target.value) })),
+        bascule("Brouillon", m.draft, (v) => regler("draft", v)),
+        bascule("Épinglé", m.epingle, (v) => { regler("epingle", v); jusqua.hidden = !v; }), jusqua,
+        bascule("En anglais", m.lang === "en", (v) => { regler("lang", v ? "en" : ""); texte.lang = v ? "en" : "fr"; }),
+        f.base === null && el("label", {}, `Adresse /${estPage(f) ? "" : "articles/"}`, el("input", { className: "champ", value: nomDe(f), "aria-label": "Adresse", spellcheck: false, autocomplete: "off", onchange: (e) => deplacer(f, e.target.value) })),
+        bouton("Supprimer", () => supprimer(f), { className: "bouton pousse" })),
+      el("label", { className: "ligne resume" }, el("span", {}, "Résumé"), el("textarea", { className: "champ", rows: 1, value: m.resume ?? "", placeholder: "Vide : le premier paragraphe", oninput: (e) => regler("resume", e.target.value.trim()) }))),
+    el("div", { className: "ligne outils" },
+      el("markdown-toolbar", { className: "ligne", for: "texte", "aria-label": "Mise en forme" }, outil("md-bold", "Gras"), outil("md-italic", "Italique"), outil("md-header", "Titre", { level: "2" }), outil("md-link", "Lien"), outil("md-unordered-list", "Liste"), outil("md-quote", "Citation"), outil("md-code", "Code")),
+      el("label", { className: "bouton" }, "Image ou vidéo", choixFichier),
+      bouton("Code d'une forge", () => inserer('{{< code "', '" >}}', true)),
+      el("div", { className: "tags", id: "onglets" }, onglet("texte", "Texte"), onglet("apercu", "Aperçu"))),
+    zoneMedias, volets));
+  dessinerTags(); dessiner();
+};
+
+/* ---------- Modifications et enregistrement ---------- */
+const groupes = () => Map.groupBy(modifies(), dossier);
+const vueModifications = () => {
+  $("contenu").replaceChildren(el("div", { className: "conteneur etroit" },
+    el("a", { className: "retour", href: "#" }, "Retour aux articles"),
+    el("h1", {}, "Modifications"),
+    !groupes().size && el("p", {}, "Rien à enregistrer."),
+    [...groupes()].map(([d, liste]) => {
+      const f = fichiers.get(`${d}/index.md`), texte = liste.includes(f);
+      const nom = f ? titre(fiche(f.cur === null ? { path: f.path, cur: f.base } : f)) : d;
+      const lignes = !texte ? [] : f.cur === null ? [["-", "Article supprimé"]] : Diff.structuredPatch("", "", f.base ?? "", f.cur, "", "", { context: 1 }).hunks.flatMap((h, i) => [...(i ? [[" ", "…"]] : []), ...h.lines.map((l) => [l[0], l.slice(1)])]);
+      for (const x of liste) if (x !== f) lignes.push([x.cur === null ? "-" : "+", x.path.slice(d.length + 1)]);
+      return el("section", {},
+        el("div", { className: "ligne outils" }, el("strong", {}, nom), bouton("Annuler", () => retablir(liste), { className: "bouton pousse", "aria-label": `Annuler les modifications de ${nom}` })),
+        el("pre", { className: "diff" }, lignes.map(([s, l]) => el("span", { className: { "+": "plus", "-": "moins" }[s] || "saut" }, `${s} ${l}`))));
+    })));
+};
+const barres = () => {
+  const { article, modifications } = adresse(), n = groupes().size;
+  const cibles = [...choisis].map((p) => fichiers.get(p)).filter((f) => f && f.cur !== null).map(fiche);
+  const barre = (nom, ...contenu) => el("div", { role: "region", "aria-label": nom }, el("div", { className: "conteneur ligne" }, contenu));
+  $("bas").replaceChildren(...[
+    !article && !modifications && cibles.length > 0 && barre("Tags de la sélection", el("strong", {}, cibles.length > 1 ? `${cibles.length} articles` : titre(cibles[0])), choixTags(cibles, afficher, "s"),
+      bouton("Désélectionner", () => { choisis.clear(); afficher(); }, { className: "bouton pousse" })),
+    n > 0 && barre("Enregistrement", el("strong", {}, `${pluriel(n, "article")} modifié${n > 1 ? "s" : ""}`),
+      modifications ? el("span", { className: "pousse" }) : bouton("Voir", () => aller("modifications"), { className: "bouton pousse" }),
+      bouton("Tout annuler", () => { retablir(modifies()); }, { disabled: !!occupe }),
+      bouton(occupe || (depot.reel ? "Enregistrer" : "Enregistrer (simulé)"), enregistrer, { className: "bouton fort", disabled: !!occupe })),
+  ].filter(Boolean));
+  $("bas").hidden = !$("bas").children.length;
+  document.body.style.paddingBottom = `${$("bas").offsetHeight + 32}px`;
+};
+const enregistrer = async () => {
+  if (occupe) return;
+  for (const f of modifies().filter((x) => estTexte(x.path) && x.cur !== null)) {
+    const d = !fiche(f).erreur && defaut(f);
+    if (d) return dire(`Rien n'est enregistré. Dans « ${titre(f)} » : ${d}. Le site ne pourrait plus se construire.`);
+  }
+  const avancer = (texte) => { occupe = texte; barres(); };
+  avancer("Enregistrement");
+  try {
+    const { commit: t, liste } = await depot.ecarts(commit, fichiers);
+    const conflits = [];
+    for (const c of liste) {
+      const f = fichiers.get(c.path);
+      if (!f) { fichiers.set(c.path, { ...c, cur: c.base, garde: c.base, gardeBase: c.base }); continue; }
+      const touche = f.cur !== f.base;
+      if (touche && f.cur !== c.base) conflits.push(c.path);
+      Object.assign(f, { sha: c.sha, base: c.base }, touche ? {} : { cur: c.base });
+    }
+    commit = t;
+    change();
+    if (conflits.length) {
+      occupe = "";
+      dire(`Rien n'est enregistré : ${pluriel(new Set(conflits.map((p) => p.split("/")[2])).size, "article")} modifié ailleurs entre-temps. Compare ci-dessous : « Annuler » garde la version du dépôt, « Enregistrer » garde la tienne.`);
+      return aller("modifications");
+    }
+    const lot = modifies().map(({ path, cur }) => ({ path, cur })), noms = [...groupes().keys()].map((d) => d.split("/")[2]);
+    if (lot.length) {
+      const r = await depot.ecrire(commit, lot, `Éditeur : ${noms.length === 1 ? noms[0] : pluriel(noms.length, "article")}`, avancer);
+      commit = r.commit;
+      for (const e of lot) {   // une frappe pendant l'envoi reste « modifiée »
+        const f = fichiers.get(e.path), sha = r.shas.get(e.path) ?? null, inchange = f.cur === e.cur;
+        f.sha = sha; f.base = estTexte(e.path) ? e.cur : sha;
+        if (e.cur instanceof Blob && !depot.reel) f.base = e.cur;   // copie d'essai : l'image reste affichable
+        if (inchange) f.cur = f.base;
+      }
+    }
+    choisis.clear();
+    if (!depot.reel) dire("Simulation : rien n'est parti sur GitHub, tes articles n'ont pas bougé.");
+    else if (BRANCHE === "main") dire("Enregistré. Le site se met à jour dans une minute ou deux. ", el("a", { href: `https://github.com/${DEPOT}/actions`, target: "_blank", rel: "noopener" }, "Suivre la publication"));
+    else dire(`Enregistré sur la branche ${BRANCHE}. Le site n'a pas changé. `, el("a", { href: `https://github.com/${DEPOT}/commit/${commit}`, target: "_blank", rel: "noopener" }, "Voir le commit"));
+  } catch (e) {
+    dire(e.code === 422 ? "La branche a bougé pendant l'enregistrement. Rien n'est perdu : recommence." : e.message);
+  }
+  occupe = ""; change(); afficher();
+};
+
+/* ---------- Affichage et démarrage ---------- */
+const afficher = () => {
+  if (!depot || !fichiers.size) return;
+  const { article, modifications, filtre } = adresse(), contenu = $("contenu");
+  // L'article ouvert n'est pas redessiné si son texte n'a pas changé : curseur et Ctrl+Z sont gardés.
+  // Il l'est au premier enregistrement (son adresse ne se modifie plus).
+  const cle = article ? `${article.path} ${article.base === null}` : "";
+  if (article && contenu.dataset.article === cle && article.corps === $("texte")?.value) return barres();
+  contenu.dataset.article = cle;
+  garderFocus(() => { if (article) vueArticle(article); else if (modifications) vueModifications(); else vueListe(filtre); barres(); });
+};
+const ouvrir = async (d) => {
+  $("etat").textContent = "Chargement";
+  const r = await d.charger();
+  commit = r.commit;
+  fichiers = new Map(r.liste.map((f) => [f.path, { ...f, cur: f.base, garde: f.base, gardeBase: f.base }]));
+  let repris = 0;
+  try {
+    reserve = idbKeyval.createStore(`editeur-${d.reel ? BRANCHE : "copie"}`, "fichiers");
+    for (const s of await idbKeyval.values(reserve)) {   // travail non enregistré, avec sa base d'origine :
+      const f = fichiers.get(s.path);                    // si le dépôt a changé depuis, ce sera vu comme un conflit
+      if ((f?.sha ?? null) !== s.sha) commit = "ancien";
+      fichiers.set(s.path, { ...s, garde: s.cur, gardeBase: s.base }); repris++;
+    }
+  } catch { filet = false; }
+  depot = d;
+  change();
+  $("etat").textContent = !d.reel ? "Copie d'essai" : BRANCHE === "main" ? "" : `Branche ${BRANCHE}`;
+  $("quitter").hidden = false;
+  scrollTo(0, 0);
+  afficher();
+  dire(repris ? "Ton travail non enregistré a été repris." : "");
+};
+const accueil = $("contenu").firstElementChild;
+const oublier = () => { memoire(session, "editeur-jeton", null); memoire(local, "editeur-jeton", null); };
+const connecter = async (jeton, rester) => {
+  if (depot || occupe) return;
+  occupe = "Chargement";
+  try {
+    await ouvrir({ ...depotGitHub(jeton), reel: true });
+    memoire(rester ? local : session, "editeur-jeton", jeton);
+  } catch (e) { depot = null; $("etat").textContent = ""; if (e.code === 401) oublier(); dire(e.message); }
+  occupe = ""; if (depot) barres();
+};
+$("connexion")?.addEventListener("submit", (e) => { e.preventDefault(); const j = $("jeton").value.trim(); if (j) connecter(j, $("rester").checked); });
+$("essayer")?.addEventListener("click", () => { if (!depot) ouvrir(depotDemo()); });
+$("quitter").addEventListener("click", () => {
+  if (occupe) return;
+  oublier();
+  depot = null; fichiers = new Map(); choisis.clear(); history.replaceState(null, "", "#");
+  $("contenu").replaceChildren(accueil); $("contenu").dataset.article = ""; $("bas").hidden = true; $("etat").textContent = ""; $("quitter").hidden = true; if ($("jeton")) $("jeton").value = ""; dire("");
+});
+$("nom").addEventListener("click", (e) => { e.preventDefault(); if (depot) aller(""); });
+addEventListener("hashchange", () => { if (depot) { if (!adresse().modifications) dire(""); scrollTo(0, 0); afficher(); } });
+addEventListener("beforeunload", (e) => { if (depot && (occupe || (!filet && modifies().length))) e.preventDefault(); });
+
+{ // Thème : même mécanisme que assets/js/theme.js
+  const meta = document.querySelector('meta[name="color-scheme"]'), racine = document.documentElement, systeme = matchMedia("(prefers-color-scheme: dark)");
+  const sombre = () => { const c = getComputedStyle(racine).colorScheme; return c === "dark" || (c !== "light" && systeme.matches); };
+  const voir = () => $("theme").setAttribute("aria-pressed", String(sombre()));
+  $("theme").addEventListener("click", () => { const c = sombre() ? "light" : "dark"; meta.content = c; if (racine.dataset.theme) racine.dataset.theme = c; memoire(local, "color-scheme", c); voir(); });
+  systeme.addEventListener("change", voir);
+  voir();
+}
+{ const jeton = $("connexion") && (memoire(session, "editeur-jeton") || memoire(local, "editeur-jeton")); if (jeton) connecter(jeton, !!memoire(local, "editeur-jeton")); }
+})();

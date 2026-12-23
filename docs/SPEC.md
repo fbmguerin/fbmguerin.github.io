@@ -4,7 +4,7 @@ Site perso de François Guerin : un journal d'articles qui sert aussi de CV. Ce 
 
 ## 0. Avant de commencer
 
-1. Lis `docs/verification.md` (sur `main`) et la branche `proto/hugo` : le rapport a déjà validé sur de vrais essais l'arborescence Hugo, l'adresse des articles, le gabarit Atom, le correctif de fuseau horaire, l'épinglage et la configuration Sveltia. **Réutilise ce qui a été validé**, ne le réécris pas de mémoire.
+1. Lis `docs/verification.md` (sur `main`) et la branche `proto/hugo` : le rapport a déjà validé sur de vrais essais l'arborescence Hugo, l'adresse des articles, le gabarit Atom, le correctif de fuseau horaire, l'épinglage et la configuration de Sveltia, l'éditeur d'alors. **Réutilise ce qui a été validé**, ne le réécris pas de mémoire.
 2. Ne touche pas au workflow de déploiement existant sauf nécessité (voir §11).
 3. Travaille par petites étapes, un commit par étape, en français.
 
@@ -14,7 +14,7 @@ Ordre de travail :
 3. Thème clair/sombre (§9)
 4. Filtre par tags (§6)
 5. Flux Atom (§10)
-6. Sveltia (§12)
+6. Éditeur (§12)
 7. Articles de test (§13)
 8. Vérifications (§14)
 
@@ -28,7 +28,7 @@ Ordre de travail :
 | Adresse | `/articles/<nom>/` ; `/<nom>/` pour une page à part |
 | Tri | Par date de publication décroissante. Un article révisé ne change pas de place sur le site, mais remonte dans le flux Atom |
 | Tags | Liste libre par article, que l'auteur gère. Pas de page par tag |
-| CMS | Sveltia CMS sur `/admin/`, connexion par jeton d'accès personnel, validations directes sur `main` |
+| Éditeur | Éditeur maison sur `/admin/` (il remplace Sveltia CMS depuis décembre 2026), connexion par jeton d'accès personnel, validations directes sur `main` |
 | Navigateurs | Évergreen récents (Baseline 2024). Pas de repli pour les anciens |
 | Nom affiché | « François Guerin » exactement, sans titre ni deuxième prénom |
 | Hors périmètre | Recherche, commentaires, sommaire automatique, traduction, page par tag, feuille d'impression, statistiques, toute fonctionnalité non listée |
@@ -43,12 +43,11 @@ Ordre de travail :
 │  │  └─ <nom>/index.md   (+ images et autres ressources dans le même dossier)
 │  └─ pages/
 │     └─ <nom>/index.md   (pages à part, servies à /<nom>/)
-├─ data/tags/             (un fichier par tag, pour Sveltia)
 ├─ layouts/               (_default/baseof.html, home, articles/single, 404, partials, index.atom.xml…)
 ├─ assets/css/site.css    (un seul fichier, voir §5)
 ├─ assets/js/             (theme.js, filter.js)
 ├─ static/
-│  ├─ admin/              (index.html et config.yml de Sveltia)
+│  ├─ admin/              (l'éditeur : index.html, editeur.css, editeur.js)
 │  ├─ icons/github.svg    (fourni par l'auteur, voir §4)
 │  └─ favicon.svg         (carré couleur d'accent, provisoire)
 ├─ docs/                  (verification.md, SPEC.md)
@@ -200,39 +199,17 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 - Réglage GitHub déjà fait par l'auteur : *Settings → Pages → Source : GitHub Actions*.
 - Note pour le README : GitHub désactive les workflows planifiés d'un dépôt public sans aucune activité pendant 60 jours.
 
-## 12. Sveltia CMS
+## 12. Éditeur (`/admin/`)
 
-- `static/admin/index.html` charge Sveltia CMS depuis un CDN **en version figée** (numéro de version explicite, jamais `latest`). Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
-- La même page déclare un composant d'éditeur « Vidéo » (`CMS.registerEditorComponent`) : un bouton de la barre d'outils qui demande le fichier vidéo, une image d'aperçu et une légende, range les fichiers dans le dossier de l'article et écrit la ligne `{{< video … >}}` du §7.
-- Un second composant, « Code depuis une forge », écrit la ligne `{{< code … >}}` du §7. L'aperçu de l'éditeur utilise la feuille de style du site.
-- Tags : `tags` reste une simple liste dans l'article ; Sveltia la propose en menu à partir de `data/tags/`. Pas d'interrupteur par tag.
-- `static/admin/config.yml` : fournis la configuration validée dans `proto/hugo` ; elle prime sur l'exemple ci-dessous. Si la configuration du prototype ne couvre pas un point, vérifie la documentation actuelle de Sveltia.
-  ```yaml
-  backend: { name: github, repo: fbmguerin/fbmguerin.github.io, branch: main }
-  media_folder: ""        # image rangée dans le dossier de l'article (à confirmer)
-  public_folder: ""
-  collections:
-    - name: articles
-      label: Articles
-      folder: content/articles
-      create: true
-      path: "{{slug}}/index"
-      extension: md
-      format: yaml-frontmatter
-      slug: "{{slug}}"
-      fields:
-        - { name: title, label: Titre, widget: string }
-        - { name: date, label: Date de publication, widget: datetime, date_format: "YYYY-MM-DD", time_format: false }
-        - { name: tags, label: Tags, widget: list, required: false }
-        - { name: resume, label: Résumé (facultatif), widget: text, required: false }
-        - { name: draft, label: Brouillon, widget: boolean, default: false, required: false }
-        - { name: epingle, label: Épinglé, widget: boolean, default: false, required: false }
-        - { name: epingle_jusqu_au, label: Épinglé jusqu'au, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
-        - { name: lang, label: Langue, widget: select, options: [fr, en], default: fr, required: false }
-        - { name: body, label: Texte, widget: markdown }
-  ```
-- Authentification : bouton « Sign in with Token », jeton fin limité au seul dépôt, permission *Contents : Read and write*. À expliquer dans le README (section « Publier un article »).
-- Interdit : tout service d'authentification tiers, tout serveur.
+- Trois fichiers statiques dans `static/admin/`, sans étape de construction ni serveur. La page parle directement à l'API de GitHub. Dépôt et branche : `data-depot` et `data-branche` dans `index.html`.
+- **Même apparence que le site** : la feuille du site (servie en `/css/apercu.css`) plus `editeur.css`, qui respecte les interdits du §5.
+- **Le moins de code maison possible** : ce qui n'est pas propre au site passe par des bibliothèques entretenues, en version figée avec empreinte (`integrity`), chargées depuis unpkg. Aujourd'hui : marked, DOMPurify, js-yaml, jsdiff, idb-keyval, markdown-toolbar-element. Cette page n'est utilisée que par l'auteur ; les pages publiques n'ont aucun script externe.
+- Fonctions : liste filtrable ; tags sur plusieurs articles à la fois, renommés ou retirés partout ; création, édition Markdown avec aperçu et suppression d'articles et de pages à part ; images (WebP, 2048 px au plus), vidéos et code depuis une forge (§7) ; brouillon, épinglage, langue ; différences avant enregistrement.
+- **Ne jamais perdre ni écraser** : le travail non enregistré est gardé dans le navigateur ; un article modifié ailleurs entre-temps bloque l'enregistrement jusqu'au choix de l'auteur ; un lot = un commit ; l'en-tête n'est réécrit que pour les clés modifiées.
+- L'éditeur refuse d'enregistrer un raccourci `{{< … >}}` inconnu, mal fermé ou sans lien reconnu, qui empêcherait Hugo de construire le site.
+- L'aperçu imite les gabarits (§7) : un changement de `layouts/_markup/` ou `layouts/_shortcodes/` se reporte dans `editeur.js`.
+- Authentification : jeton fin limité au seul dépôt, permission *Contents : Read and write*, gardé le temps de l'onglet, ou dans le navigateur si l'auteur le demande. À expliquer dans le README.
+- Une politique de sécurité (CSP) limite la page à GitHub et unpkg. Interdit : tout service d'authentification tiers, tout serveur.
 - Vérifie dans un navigateur réel (pas seulement à la lecture du code) : création d'un article avec image téléversée dans son dossier, édition, passage en brouillon, épinglage.
 
 ## 13. Articles de test
@@ -280,7 +257,7 @@ Corps : stage de Terminale à la préfecture de la Moselle, à Metz (septembre-o
 - Épinglé : avec `epingle_jusqu_au` dans le passé, la carte rejoint le fil ordinaire après reconstruction.
 - Flux Atom valide (testé avec un validateur) ; un article modifié change sa date `<updated>`.
 - Dernière révision : un article modifié affiche « Révisé le … » sur sa page, jamais sur sa carte.
-- Sveltia : article créé, modifié et passé en brouillon depuis `/admin/`.
+- Éditeur : article créé, modifié et passé en brouillon depuis `/admin/`.
 
 ## 15. Règles de conduite
 
