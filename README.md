@@ -19,7 +19,9 @@ Rien à installer : Sveltia est chargé depuis unpkg, en version figée dans `st
 1. Créez un jeton GitHub : *Settings → Developer settings → Fine-grained tokens*, limité à ce dépôt, permission *Contents : Read and write*.
 2. Ouvrez `https://<votre-compte>.github.io/admin/` (ou cliquez cinq fois vite tout en bas d'une page), puis *Sign in with Token*.
 3. Chaque enregistrement est un commit sur `main`. Les images sont réduites en WebP et rangées dans le dossier de l'article.
-4. Le bouton **Vidéo** (icône de pellicule) insère une vidéo : fichier MP4, image d'aperçu conseillée, légende. Les fichiers vont dans le dossier de l'article, et le texte reçoit une ligne `{{< video src="nom.mp4" … >}}`. Gardez les vidéos légères (quelques Mo) : l'envoi passe par l'API GitHub, qui coupe les requêtes trop lentes, et le site publié ne doit pas dépasser 1 Go. Une grosse vidéo s'ajoute plutôt par git, à côté de `index.md`, avec la même ligne écrite à la main.
+4. Le bouton **Vidéo** (icône de pellicule) insère une vidéo : fichier MP4, image d'aperçu facultative (sinon, une image est prise dans la vidéo à la publication), légende. Les fichiers vont dans le dossier de l'article, et le texte reçoit une ligne `{{< video src="nom.mp4" … >}}`. Gardez les vidéos légères (quelques Mo) : l'envoi passe par l'API GitHub, qui coupe les requêtes trop lentes, et le site publié ne doit pas dépasser 1 Go. Une grosse vidéo s'ajoute plutôt par git, à côté de `index.md`, avec la même ligne écrite à la main.
+5. Le bouton **Code depuis une forge** affiche des lignes de code à partir de leur lien.
+6. Les **tags** se choisissent dans un menu et sont rangés dans `data/tags/`. Pour en renommer un partout : section *Tags*, ouvrir le tag, menu ⋮ puis *Modifier le slug*. Un tag créé ou renommé demande aussi d'ajuster `view_filters` dans `static/admin/config.yml`.
 
 ## Calendrier GitHub (pied de page)
 
@@ -51,7 +53,8 @@ epingle_jusqu_au: 2027-01-31   # …jusqu'à cette date
 
 - Adresse courriel dans un article : `{{</* courriel */>}}`. L'adresse n'est jamais écrite en clair et n'est décodée qu'au clic.
 - Vidéo : `{{</* video src="nom.mp4" poster="apercu.webp" legende="…" */>}}`, fichiers dans le dossier de l'article (`poster` et `legende` facultatifs). Rien n'est téléchargé avant le clic, pas de lecture automatique.
-- Un dossier nommé comme une [slash page](https://slashpages.net/) (`uses`, `now`, `wish`…) est aussi servi à `/<nom>/`.
+- Code : `{{</* code "https://github.com/<compte>/<dépôt>/blob/<réf>/<fichier>#L10-L40" */>}}`. GitHub, GitLab, Forgejo et Codeberg. Les lignes sont relues à chaque construction du site : pour qu'elles ne bougent pas, prenez un lien qui contient l'identifiant du commit (touche `y` sur GitHub).
+- Page à part (`uses`, `now`…) : `content/pages/<nom>/index.md`, servie à `/<nom>/`.
 - Renommer un dossier remet sa date de révision à zéro (elle vient de git).
 
 ## Crédit

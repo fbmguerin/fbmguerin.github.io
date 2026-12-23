@@ -5,6 +5,7 @@ tags:
   - perso
 resume: Ce que j'utilise au quotidien. Censé être mis à jour quand ça change. Faut que je mette des photos.
 draft: false
+aliases: [/articles/uses/]
 epingle: false
 ---
 
