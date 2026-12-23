@@ -8,7 +8,6 @@ resume: Mon parcours à 42 Mulhouse.
 draft: false
 epingle: false
 ---
-
 Je candidate à 42 Mulhouse. C'est une école d'informatique gratuite, sans professeurs ni cours, où l'on apprend en faisant des projets entre élèves. Elle serait très dure, on va bien voir ça...
 
 > /!\ Ce billet n'est pas un guide de candidature à 42 : c'est mon parcours, avec mes dates. Le vôtre sera très certainement différent.
