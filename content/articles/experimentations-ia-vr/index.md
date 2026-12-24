@@ -1,6 +1,6 @@
 ---
 title: Expérimentations sur l'IA locale et la VR
-date: 2026-12-24
+date: 2026-06-01
 tags:
   - cv
   - école
@@ -48,7 +48,7 @@ On a entrepris de refaire de, parce que la scène que ce petits génies avaient 
 
 *(l'image à 360° qui sert de décor)
 
-Le projet de Matthieu Farcot : le refaire avec [A-Frame](https://aframe.io/) de Mozilla. C'est tout simple, léger, libre, ça fonctionne à peu près partout (navigateurs, tout type de casque...), et ça avait toutes les fonctionnalités dont on avait besoin.
+Le projet de Matthieu Farcot : le refaire avec [A-Frame](https://aframe.io/), né chez Mozilla. C'est tout simple, léger, libre, ça fonctionne à peu près partout (navigateurs, tout type de casque...), et ça avait toutes les fonctionnalités dont on avait besoin.
 
 Pour récupérer les pièces, on a du se débrouiller. Apparemment Unity ne permet pas de faire ça même si vous êtes l'auteur.
 
