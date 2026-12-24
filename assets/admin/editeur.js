@@ -38,8 +38,9 @@ const memoire = (zone, cle, v) => { try { return v === undefined ? zone().getIte
 const session = () => sessionStorage, local = () => localStorage;
 const normaliser = (t) => String(t).toLowerCase().trim().replace(/\s+/g, "-");   // comme layouts/_partials/tags.html
 const TAG = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
+const SANS_NOM = "sans-nom";
 const adresser = (t) => t.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-$/, "") || "sans-nom";
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-$/, "") || SANS_NOM;
 
 /* ---------- En-tête YAML : seules les clés touchées sont réécrites, le reste garde sa forme ---------- */
 const decouper = (texte) => {
@@ -169,7 +170,7 @@ const fiche = (f) => {
   }
   return f;
 };
-const titre = (f) => String(f.meta.title ?? nomDe(f));
+const titre = (f) => String(f.meta.title || "Sans titre");
 const date = (f) => String(f.meta.date ?? "").slice(0, 10);
 const parDate = (a, b) => date(a).localeCompare(date(b)) || titre(b).localeCompare(titre(a), "fr");
 const articles = () => [...fichiers.values()].filter((f) => estArticle(f.path) && f.cur !== null).map(fiche).sort((a, b) => parDate(b, a));
@@ -269,8 +270,9 @@ const resume = (f) => {
   }
   return f.resume;
 };
-// Ce qui ferait échouer la construction du site par Hugo, donc bloquerait toute publication
+// Ce qui manque à l'article, ou ferait échouer la construction du site par Hugo, donc bloquerait toute publication
 const defaut = (f) => {
+  if (!f.meta.title) return "le titre manque";
   if (!/^\d{4}-\d\d-\d\d/.test(date(f))) return "la date manque";
   for (const m of f.corps.replace(/\{\{[<%]\/\*[\s\S]*?\*\/[>%]\}\}/g, "").matchAll(/\{\{[<%]\s*(\/?\w*)([\s\S]*?)(?:([>%]\}\})|$)/g)) {
     if (!m[3] || !RACCOURCIS[m[1]]) return `raccourci inconnu ou mal fermé, « ${m[0].slice(0, 50)} »`;
@@ -315,12 +317,10 @@ const vueListe = (filtre) => {
   const filtreur = (t) => ({ "data-f": `f-${t}`, "aria-pressed": String(t === actif), onclick: () => aller(t === actif ? "" : t) });
   $("contenu").replaceChildren(el("div", { className: "conteneur" },
     el("h1", { className: "masque" }, "Articles"),
-    el("form", { className: "ligne outils", onsubmit: (e) => { e.preventDefault(); creer(e.target.elements.titre.value.trim(), e.submitter?.value || "articles"); } },
-      el("input", { className: "champ large", name: "titre", required: true, placeholder: "Titre d'un nouvel article", "aria-label": "Titre d'un nouvel article", autocomplete: "off" }),
-      el("button", { className: "bouton", value: "articles" }, "Créer l'article"),
-      el("button", { className: "bouton", value: "pages" }, "Créer une page à part")),
-    el("nav", { className: "tags outils", "aria-label": "Filtrer par tag" },
-      boutonTag("tout", filtreur(""), tous.length), [...comptes].map(([t, n]) => boutonTag(t, { className: couleurs[t], ...filtreur(t) }, n))),
+    el("div", { className: "ligne outils haut" },
+      el("nav", { className: "tags", "aria-label": "Filtrer par tag" },
+        boutonTag("tout", filtreur(""), tous.length), [...comptes].map(([t, n]) => boutonTag(t, { className: couleurs[t], ...filtreur(t) }, n))),
+      bouton("Nouvel article", () => creer("articles")), bouton("Nouvelle page", () => creer("pages"))),
     el("div", { className: "ligne outils" },
       Object.entries(speciaux).map(([t, test]) => { const n = tous.filter(test).length; return n > 0 && !comptes.has(t) && bouton(`${t.replace("-", " ")} (${n})`, null, filtreur(t)); }),
       bouton(toutPris ? "Tout désélectionner" : `Tout sélectionner (${prenables.length})`, () => { for (const f of prenables) toutPris ? choisis.delete(f.path) : choisis.add(f.path); afficher(); }, { className: "bouton pousse", "data-f": "tout" }),
@@ -379,21 +379,26 @@ const choixTags = (cibles, apres, prefixe) => {
 
 /* ---------- Création, suppression, médias ---------- */
 const libre = (nom, pris) => { let n = nom, i = 2; while (pris(n)) n = nom.replace(/(\.\w+)?$/, (ext) => `-${i}${ext}`); return n; };
-const nomLibre = (nom, genre) => libre(nom, (n) => (genre === "pages" && ["articles", "admin", "css", "js", "icons", "medias"].includes(n)) || [...fichiers.values()].some((f) => f.path.startsWith(`content/${genre}/${n}/`) && (f.cur !== null || f.base !== null)));
-const creer = (nom, genre) => {
-  if (!nom) return;
+const nomLibre = (nom, genre, sauf) => libre(nom, (n) => (genre === "pages" && ["articles", "admin", "css", "js", "icons", "medias"].includes(n)) || [...fichiers.values()].some((f) => f.path.startsWith(`content/${genre}/${n}/`) && dossier(f) !== sauf && (f.cur !== null || f.base !== null)));
+const creer = (genre) => {   // vide : le titre se tape dans l'article, et l'adresse le suit
   const jour = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
-  const f = mettre(`content/${genre}/${nomLibre(adresser(nom), genre)}/index.md`, `---\n${enYaml({ title: nom })}date: ${jour}\ndraft: true\n---\n\n`);
+  const f = mettre(`content/${genre}/${nomLibre(SANS_NOM, genre)}/index.md`, `---\ndate: ${jour}\ndraft: true\n---\n\n`);
   change(); aller(ancre(fiche(f)));
 };
-const deplacer = (f, saisie) => {   // article jamais enregistré : son adresse peut encore changer
-  const [, genre, ancien] = f.path.split("/"), voulu = adresser(saisie);
-  if (voulu === ancien) return aller(ancre(f), true);
-  const nouveau = nomLibre(voulu, genre), vers = (path) => path.split("/").with(2, nouveau).join("/");
-  for (const x of [...fichiers.values()].filter((y) => dossier(y) === dossier(f))) { mettre(vers(x.path), x.cur); x.cur = null; }
-  change(); ecran = null; aller(ancre(fichiers.get(vers(f.path))), true);
+const deplacer = (f, saisie) => {   // article jamais enregistré : son adresse peut encore changer, sans redessiner l'écran
+  if (occupe || f.base !== null) return;
+  const d = dossier(f), nouveau = nomLibre(adresser(saisie), f.path.split("/")[1], d), choisi = choisis.has(f.path);
+  if (nouveau === nomDe(f)) return;
+  for (const x of [...fichiers.values()].filter((y) => dossier(y) === d)) {
+    fichiers.delete(x.path); mettre(x.path, null);   // la copie gardée dans le navigateur sous l'ancien nom s'efface
+    x.path = x.path.split("/").with(2, nouveau).join("/"); x.garde = undefined; fichiers.set(x.path, x);
+  }
+  if (choisi) choisis.add(f.path);
+  change(); history.replaceState(null, "", `#${encodeURIComponent(ancre(f))}`);
 };
+const vide = (f) => f.base === null && !f.meta.title && !f.meta.resume && !f.tags.length && !f.corps.trim() && !medias(dossier(f)).length;
 const supprimer = (f) => {
+  if (vide(f)) return aller("", true);
   const nom = titre(f), liste = [...fichiers.values()].filter((x) => dossier(x) === dossier(f)), avant = liste.map((x) => [x.path, x.cur]);
   for (const x of liste) x.cur = null;
   choisis.delete(f.path); change(); aller("", true);
@@ -419,7 +424,7 @@ const ligneMedia = (nom, affiche) => VIDEO.test(nom) ? [`{{< video src="${nom}"$
 
 /* ---------- Article ---------- */
 const vueArticle = (f) => {
-  const { meta: m, marge } = f, ici = dossier(f);
+  const { meta: m, marge } = f;
   const regler = (cle, v) => { f.cur = ecran.lu = poser(f.cur, cle, v); fiche(f); change(); barres(); };
   // Petit écran : un volet à la fois, chacun retrouve sa position de défilement
   const defilement = {}, onglets = el("nav", { id: "onglets", "aria-label": "Volets" }), page = el("div", { className: "conteneur large" });
@@ -444,7 +449,7 @@ const vueArticle = (f) => {
     if (html !== dernier) {
       corps.innerHTML = dernier = html;
       for (const a of corps.querySelectorAll("a[href]")) {   // liens internes : vers le vrai site
-        try { a.href = new URL(a.getAttribute("href"), `${SITE}${ici.replace(/^content\/(pages\/)?/, "")}/`); } catch { /* adresse mal formée */ }
+        try { a.href = new URL(a.getAttribute("href"), `${SITE}${dossier(f).replace(/^content\/(pages\/)?/, "")}/`); } catch { /* adresse mal formée */ }
         a.target = "_blank"; a.rel = "noopener";
       }
     }
@@ -473,8 +478,8 @@ const vueArticle = (f) => {
     }
     if (!depot || $("texte") !== texte) return;   // article quitté pendant la conversion
     const lignes = prets.map(({ file, blob, ext }) => {
-      const nom = libre(`${adresser(file.name.replace(/\.\w+$/, ""))}.${ext}`, (n) => { const x = fichiers.get(`${ici}/${n}`); return x && (x.cur !== null || x.base !== null); });
-      mettre(`${ici}/${nom}`, blob);
+      const nom = libre(`${adresser(file.name.replace(/\.\w+$/, ""))}.${ext}`, (n) => { const x = fichiers.get(`${dossier(f)}/${n}`); return x && (x.cur !== null || x.base !== null); });
+      mettre(`${dossier(f)}/${nom}`, blob);
       return ligneMedia(nom);
     });
     sauver();
@@ -488,7 +493,7 @@ const vueArticle = (f) => {
   const dessinerMedias = () => {
     const clair = f.corps.replace(/(?:%[0-9a-f]{2})+/gi, (c) => { try { return decodeURIComponent(c); } catch { return c; } });   // noms écrits « Capture%20d%27… »
     const cite = (nom) => [f.corps, clair].some((t) => t.split(nom).slice(0, -1).some((avant) => !/[\p{L}\d._-]$/u.test(avant)));   // « 1.webp » n'est pas « 11.webp »
-    const hors = new Map(medias(ici).map((x) => [x.path.slice(ici.length + 1), x]).filter(([nom]) => !cite(nom)));
+    const hors = new Map(medias(dossier(f)).map((x) => [x.path.slice(dossier(f).length + 1), x]).filter(([nom]) => !cite(nom)));
     const affiche = (nom) => VIDEO.test(nom) && hors.has(nom.replace(VIDEO, ".webp")) ? nom.replace(VIDEO, ".webp") : null;
     const affiches = new Set([...hors.keys()].map(affiche)), liste = [...hors.keys()].filter((nom) => !affiches.has(nom));
     const etat = JSON.stringify([...hors.keys()]);
@@ -507,12 +512,22 @@ const vueArticle = (f) => {
     el("markdown-toolbar", { for: "texte", "aria-label": "Mise en forme" }, outil("md-bold", "Gras", "gras"), outil("md-italic", "Italique", "italique"), outil("md-header", "Titre", "titre", { level: "2" }), outil("md-link", "Lien", "lien"), outil("md-unordered-list", "Liste", "liste"), outil("md-quote", "Citation", "citation"), outil("md-code", "Code", "code")),
     el("label", { className: "icone", title: "Image ou vidéo" }, icone("image"), el("span", {}, "Image ou vidéo"), choixFichier),
     el("button", { type: "button", className: "icone", title: "Code d'une forge", "aria-label": "Code d'une forge", onclick: () => inserer('{{< code "', '" >}}') }, icone("forge"), el("span", {}, "Code d'une forge")));
+  // Article jamais enregistré : son adresse suit le titre, sauf si elle a été écrite à la main. Vidée, elle le suit à nouveau
+  const seul = (nom) => new RegExp(`^${nom}(-\\d\\d?)?$`).test(nomDe(f));   // le même nom, ou suivi du numéro qui évite un doublon
+  let suit = f.base === null && (seul(SANS_NOM) || seul(adresser(titre(f))));
+  const champAdresse = el("input", { className: "champ", value: seul(SANS_NOM) ? "" : nomDe(f), placeholder: "Suit le titre", "aria-label": "Adresse", spellcheck: false, autocomplete: "off",
+    onchange: () => { suit = !champAdresse.value.trim(); replacer(); } });
+  const replacer = () => { deplacer(f, suit ? f.meta.title ?? "" : champAdresse.value); champAdresse.value = seul(SANS_NOM) ? "" : nomDe(f); };
+  const champTitre = el("textarea", { className: "titre", rows: 1, value: m.title ?? "", readOnly: !!f.erreur, "aria-label": "Titre",
+    onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); },
+    oninput: () => { const v = champTitre.value.replace(/\n/g, " ").trim(); regler("title", v); if (suit) champAdresse.value = v && adresser(v); },
+    onchange: () => { if (suit) replacer(); } });
   const rubrique = (nom, ...contenu) => el("div", { className: "rubrique" }, el("span", { className: "etiquette" }, nom), contenu);
-  const rubriqueAdresse = rubrique("Adresse", el("div", { className: "ligne" }, `/${estPage(f) ? "" : "articles/"}`, el("input", { className: "champ large", value: nomDe(f), "aria-label": "Adresse", spellcheck: false, autocomplete: "off", onchange: (e) => deplacer(f, e.target.value) })));
+  const rubriqueAdresse = rubrique("Adresse", champAdresse);
   page.append(...[
     el("a", { className: "retour", href: "#" }, "Retour aux articles"),
     f.erreur && el("p", { className: "alerte" }, `En-tête illisible, à corriger sur GitHub : ${f.erreur}`),
-    rubrique("Titre", el("textarea", { className: "titre", rows: 1, value: titre(f), readOnly: !!f.erreur, "aria-label": "Titre", onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); }, oninput: (e) => { const v = e.target.value.replace(/\n/g, " ").trim(); if (v) regler("title", v); } })),
+    rubrique("Titre", champTitre),
     onglets,
     el("div", { className: "fiche", inert: !!f.erreur },
       rubrique("Tags", zoneTags),
@@ -527,6 +542,7 @@ const vueArticle = (f) => {
       rubrique("Fichiers", zoneMedias)),
     el("div", { className: "volets" }, el("div", { className: "redaction" }, outils, texte), apercu)].filter(Boolean));
   $("contenu").replaceChildren(page);
+  if (f.base === null && !m.title) champTitre.focus();
   ecran = { f, lu: f.cur, dessiner };
   montrer("texte");
   dessinerTags(); dessiner();
@@ -569,7 +585,7 @@ const enregistrer = async () => {
   if (occupe) return;
   for (const f of modifies().filter((x) => estArticle(x.path) && x.cur !== null)) {
     const d = !fiche(f).erreur && defaut(f);
-    if (d) return dire("echec", "Rien n'est enregistré.", " Dans ", el("a", { href: `#${ancre(f)}` }, titre(f)), ` : ${d}. Le site ne pourrait plus se construire.`);
+    if (d) return dire("echec", "Rien n'est enregistré.", " Dans ", el("a", { href: `#${ancre(f)}` }, titre(f)), ` : ${d}.`);
   }
   const avancer = (texte) => { occupe = true; dire("", texte); };
   const lien = (href, texte) => el("a", { href, target: "_blank", rel: "noopener" }, texte);
@@ -616,6 +632,7 @@ const enregistrer = async () => {
 const afficher = () => {
   if (!depot || !fichiers.size) return;
   const { article, modifications, "ordre-des-tags": ordre, filtre } = adresse();
+  for (const f of articles()) if (f !== article && vide(f)) { f.cur = null; sauver(); }   // nouvel article quitté sans rien y mettre
   // L'article ouvert n'est redessiné que s'il a changé hors de l'écran : curseur et Ctrl+Z sont gardés
   if (article && ecran?.f === article && ecran.lu === article.cur) { ecran.dessiner(); return barres(); }
   ecran = null;

@@ -26,7 +26,6 @@ button, label, summary, markdown-toolbar > * { touch-action: manipulation; }
 .bouton:disabled { border-color: var(--line); background: var(--bg); color: var(--tx3); cursor: default; }
 .champ { border-color: var(--line); background: var(--card); }
 .champ::placeholder { color: var(--tx3); opacity: 1; }
-.champ.large { flex: 1; min-width: 200px; }
 .champ.court { width: 150px; }
 
 /* Cases à cocher */
@@ -41,7 +40,8 @@ input[type="checkbox"]:disabled { border-color: var(--line); cursor: default; }
 
 /* Tags */
 .tags { margin: 0; }
-.tags.outils { margin-bottom: var(--gouttiere); }
+.haut { align-items: flex-start; }
+.haut .tags { flex: 1 1 400px; }
 .tags button[aria-pressed="mixed"] { outline: 2px solid var(--tag, var(--tx2)); outline-offset: -2px; }   /* une partie de la sélection */
 .tags button[aria-pressed="mixed"]:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
 .rangement { display: grid; gap: 4px; margin: 0 0 24px; padding: 0; list-style: none; }
@@ -76,7 +76,8 @@ li.choisie .carte { outline: 2px solid var(--ac); outline-offset: -2px; }
 .etiquette { padding-top: 8px; color: var(--tx2); font-size: 14px; }
 .rubrique:has(> .titre) { margin-bottom: var(--gouttiere); }
 .etiquette:has(+ .titre) { padding-top: 17px; }   /* au milieu de la première ligne du titre */
-.fiche textarea { width: 100%; resize: vertical; field-sizing: content; }
+.rubrique > .champ { width: 100%; }
+.fiche textarea { resize: vertical; field-sizing: content; }
 .volets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gouttiere); }
 .volets > * { min-width: 0; height: calc(100vh - 220px); min-height: 420px; border: 1px solid var(--line); }
 .redaction { display: flex; flex-direction: column; background: var(--card); }
