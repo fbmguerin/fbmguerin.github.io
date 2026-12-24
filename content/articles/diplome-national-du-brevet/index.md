@@ -2,8 +2,8 @@
 title: Diplôme national du brevet
 date: 2024-06-01
 tags:
-  - formation
   - cv
+  - école
 resume: |-
   DNB obtenu au collège François Rabelais de Metz.
   Mention Très Bien, 713/800, 100/100 à l'oral.

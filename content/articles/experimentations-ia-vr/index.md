@@ -3,6 +3,7 @@ title: Expérimentations sur l'IA locale et la VR
 date: 2026-12-24
 tags:
   - cv
+  - école
 resume: Des LLM sur les PC du lycée, une IA chinoise qui parle de Tian'anmen, et un showroom VR à refaire.
 draft: false
 ---

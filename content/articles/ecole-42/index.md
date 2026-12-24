@@ -3,7 +3,7 @@ title: École 42
 date: 2026-12-05
 tags:
   - cv
-  - formation
+  - école
 resume: Mon parcours à 42 Mulhouse.
 draft: false
 epingle: false

@@ -3,7 +3,7 @@ title: Déblocage d'un BIOS avec bios-pw
 date: 2026-08-15
 tags:
   - cv
-  - hardware
+  - perso
 draft: false
 epingle: false
 ---
