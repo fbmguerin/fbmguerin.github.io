@@ -3,6 +3,8 @@ title: ROM Android alternatives et débloatage par ADB
 date: 2026-10-01
 tags:
   - cv
+  - perso
+  - hardware
 resume: LineageOS, crDroid, /e/OS et GrapheneOS sur une vingtaine de téléphones, et une trentaine débloatés par ADB.
 draft: false
 epingle: false

@@ -2,8 +2,9 @@
 title: Stage à l'UEM
 date: 2025-03-01
 tags:
-  - stage
   - cv
+  - stage
+  - hardware
 resume: Script PowerShell, effacement de données au service informatique de l'UEM.
 draft: false
 epingle: false

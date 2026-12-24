@@ -4,6 +4,7 @@ date: 2024-02-01
 tags:
   - cv
   - stage
+  - linux
 resume: Mon stage d'observation de 3e dans un petit datacenter Tier III près de Metz, et ma première installation de Linux.
 draft: false
 epingle: false

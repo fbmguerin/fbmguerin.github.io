@@ -2,9 +2,10 @@
 title: Stage au SIDSIC de la Moselle
 date: 2026-10-16
 tags:
+  - cv
   - stage
   - linux
-  - cv
+  - hardware
 draft: false
 epingle: false
 ---
@@ -24,7 +25,7 @@ Conception et développement de Februus, une station blanche libre qui analyse l
 - journalisation ;
 - guide de déploiement.
 
-Plus de détails dans l'article [Februus, une station blanche libre](/articles/februus/).
+Plus de détails dans l'article [Februus, une station blanche libre](/articles/februus-station-blanche-foss/).
 
 ## Autres missions
 

@@ -3,8 +3,9 @@ title: Februus, une station blanche libre
 date: 2026-10-16
 tags:
   - cv
-  - linux
   - stage
+  - linux
+  - ia
 resume: La station blanche libre que j'ai conçue pendant mon stage au SIDSIC de la Moselle, avec des agents IA.
 draft: false
 epingle: false

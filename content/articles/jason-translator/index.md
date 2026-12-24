@@ -4,6 +4,7 @@ date: 2026-08-01
 tags:
   - cv
   - perso
+  - ia
 resume: Un traducteur hors ligne pour Windows et Linux et un échec.
 draft: false
 epingle: false

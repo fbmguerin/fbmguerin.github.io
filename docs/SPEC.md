@@ -108,7 +108,7 @@ Un seul lien englobant (`<a>`), de haut en bas : titre (18 px/1,35, graisse 500)
 - Colonne de lecture de 720 px maximum, sous la barre. Lien « Retour à l'accueil » (14 px, `--tx3`), puis le titre (40 px, 32 px en mobile, graisse 500, interligne 1,1).
 - Ligne d'informations sous le titre : `AAAA-MM`, puis « Révisé le JJ/MM/AAAA » **uniquement si** la dernière révision tombe un autre jour que la publication, puis les tags (liens vers `/#<tag>`, même ordre que sur la carte).
 - Corps : voir §7.
-- En bas : section « Même tag » (cinq articles au plus, hors l'article courant, du plus récent au plus ancien, rien si aucun), puis pied de page.
+- En bas : section « Même tag » (cinq articles au plus, hors l'article courant, du plus récent au plus ancien, rien si aucun ; `cv` et `perso`, portés par presque tous les articles, ne comptent pas), puis pied de page.
 - Pied de page, sur toutes les pages : sans filet. Seul contenu : le **calendrier des contributions GitHub** (grille plate, carrés sans arrondi, couleurs `--c0` à `--c4`, cases vides ou à venir en simple contour), sous une rangée de boutons au style des tags : « 12 mois » (par défaut : 53 dernières semaines, semaine en cours à droite), puis chaque année civile ayant au moins une contribution (l'année en cours toujours). 53 colonnes sur toute la largeur ; cases d'au moins 10 px, semaines anciennes coupées à gauche sur écran étroit. Sans JavaScript : pas de boutons, « 12 mois » seul. N'apparaît que si le build a pu récupérer les données (secret `METRICS_TOKEN`, voir README).
 
 ### Page à part (`/<nom>/`)

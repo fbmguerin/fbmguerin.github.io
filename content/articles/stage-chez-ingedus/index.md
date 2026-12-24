@@ -2,9 +2,9 @@
 title: Stage chez Ingedus
 date: 2025-11-01
 tags:
+  - cv
   - stage
   - hardware
-  - cv
 resume: Assemblage de PC de A à Z chez un revendeur et intégrateur informatique de Metz, du PC bureautique à la 5090.
 draft: false
 epingle: false

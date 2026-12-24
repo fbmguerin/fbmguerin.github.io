@@ -3,6 +3,7 @@ title: Compilation de travaux réalisés avec GPT 6.3 Astra
 date: 2026-12-15
 tags:
   - perso
+  - ia
 resume: Le 11 décembre 2026, OpenAI a sorti GPT-6.3 Astra. J'ai collecté une trentaine de vidéos sur 𝕏 et laissé Claude Opus 5.5 rédiger l'essentiel de cet article.
 draft: true
 epingle: false

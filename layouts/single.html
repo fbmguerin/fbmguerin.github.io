@@ -21,8 +21,9 @@
 {{ .Content }}
 </div>
 </article>
-{{- /* Même tag : cinq articles au plus partageant un tag, hors celui-ci, du plus récent au plus ancien. */ -}}
-{{- $tags := partial "tags.html" . -}}
+{{- /* Même tag : cinq articles au plus partageant un tag, hors celui-ci, du plus récent au plus ancien.
+       cv et perso ne comptent pas : presque tous les articles en portent un. */ -}}
+{{- $tags := complement (slice "cv" "perso") (partial "tags.html" .) -}}
 {{- $voisins := slice -}}
 {{- range (where site.RegularPages "Section" "articles").ByDate.Reverse -}}
   {{- if and (ne . $) (lt (len $voisins) 5) (intersect $tags (partial "tags.html" .)) }}{{ $voisins = $voisins | append . }}{{ end -}}
