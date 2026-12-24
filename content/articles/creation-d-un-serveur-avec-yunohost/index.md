@@ -2,8 +2,8 @@
 title: Mon homelab YunoHost
 date: 2025-11-16
 tags:
-  - linux
   - cv
+  - perso
 draft: false
 epingle: false
 epingle_jusqu_au: 2025-06-16

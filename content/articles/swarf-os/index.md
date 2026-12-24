@@ -2,8 +2,8 @@
 title: Swarf-os
 date: 2026-11-01
 tags:
-  - linux
   - cv
+  - perso
 draft: false
 epingle: false
 ---

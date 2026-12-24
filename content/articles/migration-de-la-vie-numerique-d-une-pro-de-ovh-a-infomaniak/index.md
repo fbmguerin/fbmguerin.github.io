@@ -3,6 +3,7 @@ title: Migration de la vie numérique d'une pro, de OVH à Infomaniak
 date: 2026-08-01
 tags:
   - cv
+  - travail
 resume: "Une mission complète pour une sophrologue messine, rémunérée et menée seul : site, mails, cloud, PC et téléphone, d'OVH et Google vers Infomaniak."
 draft: false
 epingle: false

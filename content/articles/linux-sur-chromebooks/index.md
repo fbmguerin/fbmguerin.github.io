@@ -3,6 +3,7 @@ title: Linux sur Chromebooks
 date: 2026-05-01
 tags:
   - cv
+  - perso
 resume: postmarketOS et GBB flags sur un Chromebook ARM, et une tentative de coreboot sur un Chromebook Intel, finie avec un connecteur arraché.
 draft: false
 epingle: false
