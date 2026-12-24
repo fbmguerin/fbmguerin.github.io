@@ -1,5 +1,6 @@
 {{ define "main" }}
-<div class="conteneur etroit">
+{{- $cv := eq .RelPermalink ("cv/" | relURL) }}
+<div class="conteneur etroit{{ if $cv }} cv{{ end }}">
 <a class="retour" href="{{ site.Home.RelPermalink }}">Retour à l'accueil</a>
 <article>
 <h1>{{ .Title }}</h1>
@@ -13,12 +14,17 @@
 {{- if or $page (gt $revise $publie) }}
 <span>{{ if $page }}Mis à jour le{{ else }}Révisé le{{ end }} <time datetime="{{ $revise }}">{{ (time.AsTime $revise).Format "02/01/2006" }}</time></span>
 {{- end }}
+{{- /* PDF fabriqué à la publication depuis cette page (pages.yml, « PDF du CV ») */ -}}
+{{- if $cv }}
+<a class="pdf" href="cv-francois-guerin.pdf" download>Télécharger en PDF</a>
+{{- end }}
 {{- range partial "tags-page.html" . }}
 <a class="tag" href="{{ site.Home.RelPermalink }}#{{ . }}"><span class="pastille {{ partial "tag-couleur.html" . }}">{{ . }}</span></a>
 {{- end }}
 </p>
 <div class="corps">
-{{ .Content }}
+{{- /* CV : liens internes en adresses complètes, pour qu'ils marchent depuis le PDF */ -}}
+{{ if $cv }}{{ replace .Content `href="/` (printf `href="%s` site.BaseURL) | safeHTML }}{{ else }}{{ .Content }}{{ end }}
 </div>
 </article>
 {{- /* Même tag : cinq articles au plus partageant un tag, hors celui-ci, du plus récent au plus ancien.

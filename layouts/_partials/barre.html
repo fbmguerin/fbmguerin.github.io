@@ -1,10 +1,13 @@
 <header class="barre">
 <div class="conteneur">
 {{- $avatar := site.Params.avatar }}
-<a class="nom{{ with $avatar }} avec-avatar{{ end }}" href="{{ site.Home.RelPermalink }}">
+<a class="nom{{ with $avatar }} avec-avatar{{ end }}" href="{{ site.Home.Permalink }}">
 {{- with $avatar }}<img src="{{ . }}" alt="" width="32" height="32">{{ end -}}
 <span>{{ site.Title }}</span></a>
 <nav aria-label="Liens">
+{{- with site.GetPage "/pages/cv" }}
+<a class="icone" href="{{ .RelPermalink }}">CV</a>
+{{- end }}
 <a class="icone" href="https://github.com/{{ site.Params.github }}" target="_blank" rel="noopener" aria-label="GitHub (nouvel onglet)">
 {{- with os.FileExists "static/icons/github.svg" }}{{ $svg := readFile "static/icons/github.svg" | replaceRE `<\?xml[^>]*\?>\s*` "" }}{{ replaceRE `<svg` `<svg aria-hidden="true"` $svg 1 | safeHTML }}{{ else }}<span class="manquant" aria-hidden="true"></span>{{ end -}}
 </a>

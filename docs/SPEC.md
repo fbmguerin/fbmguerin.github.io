@@ -31,7 +31,7 @@ Ordre de travail :
 | Éditeur | Éditeur maison sur `/admin/` (il remplace Sveltia CMS depuis décembre 2026), connexion par jeton d'accès personnel, validations directes sur `main` |
 | Navigateurs | Évergreen récents (Baseline 2024). Pas de repli pour les anciens |
 | Nom affiché | « François Guerin » exactement, sans titre ni deuxième prénom |
-| Hors périmètre | Recherche, commentaires, sommaire automatique, traduction, page par tag, feuille d'impression, statistiques, toute fonctionnalité non listée |
+| Hors périmètre | Recherche, commentaires, sommaire automatique, traduction, page par tag, feuille d'impression (sauf pour le CV, §4), statistiques, toute fonctionnalité non listée |
 
 ## 2. Arborescence du dépôt
 
@@ -79,7 +79,7 @@ En-tête YAML. Clés sans accents (Hugo met les clés en minuscules).
 
 ### Barre du haut (toutes les pages)
 - `position: sticky; top: 0`, hauteur 60 px, fond `--bg`, filet de 1 px `--line` en dessous.
-- Contenu : à gauche le nom « François Guerin » (lien vers `/`, graisse 500, sans soulignement) ; à droite quatre boutons carrés : GitHub, RSS, courriel, thème. Aucun autre lien, **aucun nom répété ailleurs dans la page**.
+- Contenu : à gauche le nom « François Guerin » (lien vers `/`, graisse 500, sans soulignement) ; à droite des boutons carrés : CV (en toutes lettres), GitHub, favoris, RSS, courriel, thème. Aucun autre lien, **aucun nom répété ailleurs dans la page**.
 - Boutons : 40×40 px (44×44 en dessous de 600 px), icône 18 px, trait de 1,5 px, couleur `--tx2`, fond transparent, au survol fond `--card` et couleur `--tx`. Même bouton pour les liens et pour la bascule du thème.
 - GitHub : le fichier `static/icons/github.svg` (logo officiel en une couleur, fourni par l'auteur) inclus en ligne, avec `fill="currentColor"`. Ne pas le déformer ni le recolorer autrement. Tant que le fichier est absent, le build ne doit pas échouer : afficher un carré en pointillés de 18 px.
 - RSS : lien vers le flux Atom. Courriel : bouton qui ouvre la messagerie sur l'adresse définie dans `hugo.toml` (`params.courriel_nom` et `params.courriel_domaine`). L'adresse n'est jamais écrite en entier, ni dans le dépôt ni dans les pages : elles n'en portent qu'une forme encodée, que `courriel.js` décode au clic. Sans JavaScript, le bouton est masqué. Dans les articles, le shortcode `{{</* courriel */>}}` affiche un bouton « afficher l'adresse ».
@@ -113,6 +113,12 @@ Un seul lien englobant (`<a>`), de haut en bas : titre (18 px/1,35, graisse 500)
 
 ### Page à part (`/<nom>/`)
 Comme un article, avec une carte sur l'accueil et une entrée dans le flux Atom, mais « Mis à jour le JJ/MM/AAAA » remplace la date de publication et il n'y a pas de section « Même tag ».
+
+### CV (`/cv/`)
+Page à part, `content/pages/cv/index.md`, écrite à partir des articles tagués `cv` et modifiable dans l'éditeur. Différences avec les autres pages à part :
+- Bouton « CV » en tête de la barre, sur toutes les pages, donc pas de carte sur l'accueil. Sans cette page, pas de bouton.
+- Lien « Télécharger en PDF » sous le titre. Le PDF (`/cv/cv-francois-guerin.pdf`) n'est pas dans le dépôt : Chrome imprime la page à chaque publication (§11). Une seule source, le Markdown.
+- Feuille d'impression : texte noir, une colonne, A4, une page visée. Ni adresse courriel ni téléphone : le PDF part en pièce jointe d'un mail, et la page a le bouton courriel de la barre.
 
 ### 404
 Phrase courte et lien vers l'accueil.
@@ -194,7 +200,7 @@ Mécanisme (conforme aux guides de bonnes pratiques web de Google pour `dark-mod
 
 ## 11. Construction et déploiement
 
-- Workflow GitHub Actions existant : à conserver. Il doit : installer **Hugo 0.169.0** (version figée), récupérer **tout l'historique** (`fetch-depth: 0`), construire avec `--minify`, puis déployer avec `configure-pages`, `upload-pages-artifact`, `deploy-pages`.
+- Workflow GitHub Actions existant : à conserver. Il doit : installer **Hugo 0.169.0** (version figée), récupérer **tout l'historique** (`fetch-depth: 0`), construire avec `--minify`, imprimer `/cv/` en PDF avec le Chrome de la machine, puis déployer avec `configure-pages`, `upload-pages-artifact`, `deploy-pages`.
 - Déclenché par : `push` sur `main`, `workflow_dispatch`, et un `cron` quotidien (nécessaire pour l'expiration des épinglés). **Ne déploie que `main`**, jamais les branches de prototype.
 - `hugo.toml` : `timeZone = "Europe/Paris"`, `enableGitInfo = true`, langue `fr`, permaliens `/articles/:slug/`, coloration par classes (pas de styles en ligne).
 - Réglage GitHub déjà fait par l'auteur : *Settings → Pages → Source : GitHub Actions*.
