@@ -16,8 +16,8 @@ Chaque titre renvoie vers l'article qui raconte le projet en détail.
 
 ### [Stage au SIDSIC de la Moselle](/articles/stage-sidsic/), préfecture, Metz (septembre-octobre 2026)
 
-- [Februus](/articles/februus-station-blanche-foss/), une station blanche libre qui analyse les clés USB avant leur utilisation sur le réseau (Debian, Python, ClamAV, USBGuard). J'ai imposé les technos, testé et tranché ; des agents IA ont écrit presque tout le code.
-- BIOS réinitialisé et secureblue installé sur un ThinkCentre verrouillé, dalle de portable remplacée, 40 écrans réformés inventoriés.
+- [Februus](/articles/februus-station-blanche-foss/), une station blanche libre qui analyse les clés USB avant leur utilisation sur le réseau (Debian, Python, ClamAV, USBGuard). J'ai imposé les technos, testé et tranché; sinon presque tout a été écrit avec l'IA.
+- BIOS réinitialisé et secureblue installé sur un ThinkCentre verrouillé, dalle de portable remplacée, réorganisation du tableur des écrans réformés.
 
 ### [Migration numérique d'une sophrologue](/articles/migration-de-la-vie-numerique-d-une-pro-de-ovh-a-infomaniak/), Metz (août-septembre 2026)
 
@@ -45,13 +45,13 @@ Chaque titre renvoie vers l'article qui raconte le projet en détail.
 - **[Swarf-os](/articles/swarf-os/)** : mon système au quotidien, une image Fedora bootc avec KDE Plasma. Construite, testée en machine virtuelle, signée et publiée chaque nuit par GitHub Actions.
 - **[Homelab YunoHost](/articles/creation-d-un-serveur-avec-yunohost/)** (2025) : Nextcloud, Vaultwarden et synchro Firefox sur un vieux PC, avec RAID 1, DNS et redirections de ports.
 - **BIOS débloqués** : un Lenovo en [réécrivant la puce avec un CH341](/articles/debloquage-d-un-bios-avec-un-ch341/), un HP avec [bios-pwgen](/articles/deboquage-d-un-bios-avec-bios-pw/).
-- **[ROM Android](/articles/rom-android-et-debloatage-adb/)** : LineageOS, crDroid, /e/OS ou GrapheneOS sur une vingtaine de téléphones, une trentaine débloatés avec ADB.
+- **[ROM Android](/articles/rom-android-et-debloatage-adb/)** : LineageOS, crDroid, /e/OS ou GrapheneOS sur une vingtaine de téléphones, une trentaine nettoyés avec ADB.
 - **[Linux sur Chromebooks](/articles/linux-sur-chromebooks/)** : postmarketOS sur un modèle ARM.
 - **[Jason Translator](/articles/jason-translator/)** : traducteur hors ligne pour Windows et Linux, en Python, codé avec l'IA.
+- **[IA locale et VR](/articles/experimentations-ia-vr/)** (seul projet fait au lycée) : contribution à deux projets de Matthieu Farcot, tests de LLM sur les PC de la Région et showroom VR.
 
 ## Formation
 
 - **Terminale Bac Pro CIEL**, lycée Louis de Cormontaigne, Metz (2026-2027).
-- **[42 Mulhouse](/articles/ecole-42/)** : candidature en cours, premiers examens d'admission faits, check-in le 30 janvier 2027.
-- **[IA locale et VR](/articles/experimentations-ia-vr/)** (au lycée, en première) : contribution à deux projets de Matthieu Farcot, tests de LLM sur les PC de la Région et showroom VR.
+- **[42 Mulhouse](/articles/ecole-42/)** : candidature en cours, premiers examens d'admission passés avec succès, check-in le 30 janvier 2027.
 - **[Brevet](/articles/diplome-national-du-brevet/)** (2024), mention Très Bien.
