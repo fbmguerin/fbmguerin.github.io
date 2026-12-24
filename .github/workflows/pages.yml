@@ -100,6 +100,18 @@ jobs:
       - name: Construire
         run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/" --destination _site
 
+      # /cv/ imprimée en PDF par le Chrome de la machine. Un échec bloque la publication :
+      # le site précédent reste en ligne, avec son PDF.
+      - name: PDF du CV
+        if: hashFiles('_site/cv/index.html') != ''
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory _site &
+          curl -sSf --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8000/cv/
+          google-chrome --headless --no-pdf-header-footer \
+            --print-to-pdf=_site/cv/cv-francois-guerin.pdf http://127.0.0.1:8000/cv/
+          kill $!
+          test -s _site/cv/cv-francois-guerin.pdf
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

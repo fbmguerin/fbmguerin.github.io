@@ -61,6 +61,7 @@ epingle_jusqu_au: 2027-01-31   # …jusqu'à cette date
 - Vidéo : `{{</* video src="nom.mp4" poster="apercu.webp" legende="…" */>}}`, fichiers dans le dossier de l'article (`poster` et `legende` facultatifs). Rien n'est téléchargé avant le clic, pas de lecture automatique.
 - Code : `{{</* code "https://github.com/<compte>/<dépôt>/blob/<réf>/<fichier>#L10-L40" */>}}`. GitHub, GitLab, Forgejo et Codeberg. Les lignes sont relues à chaque construction du site : pour qu'elles ne bougent pas, prenez un lien qui contient l'identifiant du commit (touche `y` sur GitHub).
 - Page à part (`uses`, `now`…) : `content/pages/<nom>/index.md`, servie à `/<nom>/`.
+- CV : `content/pages/cv/index.md`, servi à `/cv/`. Le PDF à télécharger est refait à chaque publication à partir de cette page, il n'y a rien à exporter. Viser une page A4 : l'aperçu avant impression du navigateur donne le même résultat.
 - Renommer un dossier remet sa date de révision à zéro (elle vient de git).
 
 ## Crédit

@@ -145,6 +145,7 @@ main:focus { outline: none; }
   &:hover { background: var(--card); color: var(--tx); }
   & svg { width: auto; height: 18px; }
 }
+a.icone { font-size: 15px; font-weight: 500; text-decoration: none; }
 .icone[hidden] { display: none; }
 #theme[aria-pressed="true"] .lune,
 #theme[aria-pressed="false"] .soleil { display: none; }
@@ -394,14 +395,50 @@ tbody tr:last-child td { border-bottom: 0; }
   & a:hover { color: var(--ac); }
 }
 
+/* ---- CV ---- */
+.pdf { text-decoration-color: var(--ac); text-underline-offset: 3px; }
+.pdf:hover { color: var(--ac); }
+.cv .corps {
+  & h3 { margin: 24px 0 8px; font-size: 17px; }
+  & ul { padding-left: 20px; }
+}
+
+/* CV imprimé, et PDF fabriqué par pages.yml : texte noir, une colonne, une page A4 */
+@page cv { size: A4; margin: 12mm 15mm; }
+@media print {
+  body:has(.cv) {
+    page: cv;
+    background: #ffffff;
+    color: #000000;
+    font: 400 10pt/1.38 "Liberation Sans", Arial, sans-serif;
+
+    & .evitement, & .barre img, & .barre nav, & .retour, & h1, & .infos, & .pied, & .masque { display: none; }
+    & .barre { position: static; height: auto; border: 0; background: none; }
+    & .barre .conteneur { display: block; }
+    & .nom span { position: static; width: auto; height: auto; clip-path: none; font-size: 18pt; }
+    & .conteneur { max-width: none; padding: 0; }
+    & .conteneur.etroit > * { max-width: none; }
+    & main { padding: 4pt 0 0; }
+    & .corps {
+      & p, & ul { max-width: none; margin: 0 0 4pt; }
+      & h2 { margin: 9pt 0 4pt; padding-bottom: 1pt; border-bottom: 1px solid #000000; font-size: 12pt; }
+      & h3 { margin: 6pt 0 1pt; font-size: 10pt; font-weight: 700; }
+      & a { outline: 0; text-decoration-color: currentColor; text-underline-offset: 2px; }
+      & strong { font-weight: 700; }
+      & h2, & h3 { break-after: avoid; }
+      & li { break-inside: avoid; }
+    }
+  }
+}
+
 /* ---- Mobile : un seul point de rupture ---- */
 @media (max-width: 600px) {
-  .icone { width: 44px; height: 44px; }
+  .icone { flex-shrink: 1; width: 44px; min-width: 0; height: 44px; }   /* se resserrent sous 350 px */
   .tags button, .annees button { min-height: 44px; }
   main h1 { font-size: 32px; }
   .barre .conteneur { gap: 8px; }
-  .barre nav { gap: 0; margin-right: -13px; }   /* (44 − 18) / 2 */
-  .nom, .retour, .tag, .voisins a, .pied a {
+  .barre nav { flex: 0 1 auto; min-width: 0; gap: 0; margin-right: -13px; }   /* (44 − 18) / 2 */
+  .nom, .retour, .tag, .pdf, .voisins a, .pied a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -409,7 +446,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .retour { margin-bottom: 12px; }
   .nom, .tag { min-width: 44px; }
   .tag { justify-content: center; }
-  /* Cinq boutons de 44 px : le nom ne tient plus à côté, l'avatar seul le remplace
+  /* Six boutons de 44 px : le nom ne tient plus à côté, l'avatar seul le remplace
      (le nom reste lu par les lecteurs d'écran). */
   .avec-avatar span {
     position: absolute;

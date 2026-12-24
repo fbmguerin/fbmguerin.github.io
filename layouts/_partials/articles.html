@@ -5,6 +5,8 @@
 {{- $epingles := slice -}}
 {{- $fil := slice -}}
 {{- range (where site.RegularPages "Section" "in" (slice "articles" "pages")).ByDate.Reverse -}}
+  {{- /* Le CV a son bouton dans la barre, pas de carte. */ -}}
+  {{- if eq .RelPermalink ("cv/" | relURL) }}{{ continue }}{{ end -}}
   {{- $actif := false -}}
   {{- if .Params.epingle -}}
     {{- with .Params.epingle_jusqu_au -}}
