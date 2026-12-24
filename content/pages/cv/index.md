@@ -47,11 +47,11 @@ Chaque titre renvoie vers l'article qui raconte le projet en détail.
 - **BIOS débloqués** : un Lenovo en [réécrivant la puce avec un CH341](/articles/debloquage-d-un-bios-avec-un-ch341/), un HP avec [bios-pwgen](/articles/deboquage-d-un-bios-avec-bios-pw/).
 - **[ROM Android](/articles/rom-android-et-debloatage-adb/)** : LineageOS, crDroid, /e/OS ou GrapheneOS sur une vingtaine de téléphones, une trentaine débloatés avec ADB.
 - **[Linux sur Chromebooks](/articles/linux-sur-chromebooks/)** : postmarketOS sur un modèle ARM.
+- **[IA locale et VR](/articles/experimentations-ia-vr/)** (au lycée, en première) : contribution à deux projets de Matthieu Farcot, tests de LLM sur les PC de la Région et showroom VR.
 - **[Jason Translator](/articles/jason-translator/)** : traducteur hors ligne pour Windows et Linux, en Python, codé avec l'IA.
 
 ## Formation
 
 - **Terminale Bac Pro CIEL**, lycée Louis de Cormontaigne, Metz (2026-2027).
 - **[42 Mulhouse](/articles/ecole-42/)** : candidature en cours, premiers examens d'admission faits, check-in le 30 janvier 2027.
-- **[IA locale et VR](/articles/experimentations-ia-vr/)** (au lycée, en première) : contribution à deux projets de Matthieu Farcot, tests de LLM sur les PC de la Région et showroom VR.
 - **[Brevet](/articles/diplome-national-du-brevet/)** (2024), mention Très Bien.
