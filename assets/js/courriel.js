@@ -19,8 +19,4 @@
     });
     el.hidden = false;
   }
-  // CV imprimé ou en PDF : l'adresse apparaît en clair sur le papier.
-  addEventListener("beforeprint", () => {
-    for (const el of document.querySelectorAll(".cv .corps button.courriel")) el.click();
-  });
 })();

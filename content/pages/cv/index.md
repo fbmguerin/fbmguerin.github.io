@@ -8,7 +8,7 @@ epingle: false
 
 Je cherche un stage du 18 janvier au 19 février 2027, idéalement sur les cinq semaines consécutives. Je peux aussi n'en faire qu'une partie : du 18 au 29 janvier, ou du 1er au 19 février.
 
-Contact : {{< courriel >}}. Site : [fbmguerin.github.io](/). Code : [github.com/fbmguerin](https://github.com/fbmguerin).
+Site : [fbmguerin.github.io](/). Code : [github.com/fbmguerin](https://github.com/fbmguerin).
 
 Chaque titre renvoie vers l'article qui raconte le projet en détail.
 

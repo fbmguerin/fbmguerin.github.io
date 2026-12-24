@@ -423,7 +423,7 @@ tbody tr:last-child td { border-bottom: 0; }
       & p, & ul { max-width: none; margin: 0 0 4pt; }
       & h2 { margin: 9pt 0 4pt; padding-bottom: 1pt; border-bottom: 1px solid #000000; font-size: 12pt; }
       & h3 { margin: 6pt 0 1pt; font-size: 10pt; font-weight: 700; }
-      & a { outline: 0; text-decoration-color: currentColor; text-underline-offset: 2px; }
+      & a { text-decoration-color: currentColor; text-underline-offset: 2px; }
       & strong { font-weight: 700; }
       & h2, & h3 { break-after: avoid; }
       & li { break-inside: avoid; }

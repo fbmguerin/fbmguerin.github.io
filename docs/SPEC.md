@@ -118,7 +118,7 @@ Comme un article, avec une carte sur l'accueil et une entrée dans le flux Atom,
 Page à part, `content/pages/cv/index.md`, écrite à partir des articles tagués `cv` et modifiable dans l'éditeur. Différences avec les autres pages à part :
 - Bouton « CV » en tête de la barre, sur toutes les pages, donc pas de carte sur l'accueil. Sans cette page, pas de bouton.
 - Lien « Télécharger en PDF » sous le titre. Le PDF (`/cv/cv-francois-guerin.pdf`) n'est pas dans le dépôt : Chrome imprime la page à chaque publication (§11). Une seule source, le Markdown.
-- Feuille d'impression : texte noir, une colonne, A4, une page visée. L'adresse courriel y apparaît en clair (jamais dans la page web).
+- Feuille d'impression : texte noir, une colonne, A4, une page visée. Ni adresse courriel ni téléphone : le PDF part en pièce jointe d'un mail, et la page a le bouton courriel de la barre.
 
 ### 404
 Phrase courte et lien vers l'accueil.
