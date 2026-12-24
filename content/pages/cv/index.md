@@ -6,17 +6,19 @@ draft: false
 epingle: false
 ---
 
-Je cherche un stage du 18 janvier au 19 février 2027, idéalement sur les cinq semaines consécutives. Je peux aussi n'en faire qu'une partie : du 18 au 29 janvier, ou du 1er au 19 février.
+Je cherche un stage du 1er au 19 février, ou du  18 janvier au 19 février (période facultative : Parcours Y, du au janvier.).
 
-Site : [fbmguerin.github.io](/). Code : [github.com/fbmguerin](https://github.com/fbmguerin).
+Site : [fbmguerin.github.io](/).
+Forge : [github.com/fbmguerin](https://github.com/fbmguerin).
+Email : sur mon site.
 
-Chaque titre renvoie vers l'article qui raconte le projet en détail.
+_Chaque titre renvoie vers l'article qui raconte le projet en détail._
 
 ## Expériences
 
 ### [Stage au SIDSIC de la Moselle](/articles/stage-sidsic/), préfecture, Metz (septembre-octobre 2026)
 
-- [Februus](/articles/februus-station-blanche-foss/), une station blanche libre qui analyse les clés USB avant leur utilisation sur le réseau (Debian, Python, ClamAV, USBGuard). J'ai imposé les technos, testé et tranché; sinon presque tout a été écrit avec l'IA.
+- [Februus](/articles/februus-station-blanche-foss/), une station blanche libre qui analyse les clés USB avant leur utilisation sur le réseau (Debian, Python, ClamAV, USBGuard). J'ai imposé les technos, testé et tranché; tout a été écrit avec l'IA.
 - BIOS réinitialisé et secureblue installé sur un ThinkCentre verrouillé, dalle de portable remplacée, réorganisation du tableur des écrans réformés.
 
 ### [Migration numérique d'une sophrologue](/articles/migration-de-la-vie-numerique-d-une-pro-de-ovh-a-infomaniak/), Metz (août-septembre 2026)
